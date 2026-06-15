@@ -8,6 +8,7 @@ import CardGridBlock from "./shared/card-grid";
 import StatsBlock from "./shared/stats";
 import DashboardBlock from "./dashboard";
 import FeatureSplitBlock from "./shared/feature-split";
+import ProductFeatureBlock from "./products/product-feature";
 import CodeTabsBlock from "./code-tabs";
 import ComparisonTableBlock from "./shared/comparison-table";
 import PricingTiersBlock from "./pricing-tiers";
@@ -41,6 +42,7 @@ const REGISTRY: Record<string, ComponentType<any>> = {
   statsBlock: StatsBlock,
   dashboardBlock: DashboardBlock,
   featureSplitBlock: FeatureSplitBlock,
+  productFeatureBlock: ProductFeatureBlock,
   codeTabsBlock: CodeTabsBlock,
   comparisonTableBlock: ComparisonTableBlock,
   pricingTiersBlock: PricingTiersBlock,

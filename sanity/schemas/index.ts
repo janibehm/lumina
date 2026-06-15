@@ -11,6 +11,7 @@ import { cardGridBlock } from "./blocks/shared/card-grid";
 import { statsBlock } from "./blocks/shared/stats";
 import { dashboardBlock } from "./blocks/dashboard";
 import { featureSplitBlock } from "./blocks/shared/feature-split";
+import { productFeatureBlock } from "./blocks/products/product-feature";
 import { codeTabsBlock } from "./blocks/code-tabs";
 import { comparisonTableBlock } from "./blocks/shared/comparison-table";
 import { pricingTiersBlock } from "./blocks/pricing-tiers";
@@ -55,6 +56,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   statsBlock,
   dashboardBlock,
   featureSplitBlock,
+  productFeatureBlock,
   codeTabsBlock,
   comparisonTableBlock,
   pricingTiersBlock,

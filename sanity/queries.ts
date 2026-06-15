@@ -33,7 +33,7 @@ export const blocksProjection = groq`
       ticker[]{ id, amount, latency }
     },
 
-    _type == "logoMarqueeBlock" => { label, items, speedSeconds },
+    _type == "logoMarqueeBlock" => { display, heading, label, items, speedSeconds },
 
     _type == "stickyStoryBlock" => {
       eyebrow, heading, headingLevel, lead,
@@ -66,6 +66,11 @@ export const blocksProjection = groq`
     _type == "featureSplitBlock" => {
       anchor, eyebrow, heading, headingLevel, body, bullets, installCommand,
       cta, flip, mediaKind, codeFilename, codeBadge, code, pills
+    },
+
+    _type == "productFeatureBlock" => {
+      mock, anchor, kicker, heading, lead, pills,
+      codeWindows[]{ filename, badge, badgeTone, copyable, code }
     },
 
     _type == "codeTabsBlock" => {

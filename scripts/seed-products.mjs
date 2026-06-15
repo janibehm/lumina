@@ -17,31 +17,47 @@ const products = pageDoc({
       secondaryCta: { label: "Talk to sales", href: "/contact" },
     },
     {
-      _type: "featureSplitBlock",
+      _type: "productFeatureBlock",
+      mock: "payments",
       anchor: "payments",
-      eyebrow: "payments",
+      kicker: "payments",
       heading: "Accept everything, everywhere.",
-      body: "Cards, bank transfers, wallets, and the local methods that decide your conversion rate in each market. One integration, one settlement currency of your choice.",
-      mediaKind: "code",
-      codeFilename: "request",
-      code: `$ curl https://api.lumina.dev/v1/charges \\
+      lead: "Cards, bank transfers, wallets, and the local methods that decide your conversion rate in each market. One integration, one settlement currency of your choice.",
+      pills: ["visa", "mastercard", "amex", "apple_pay", "ideal", "pix", "sepa_dd", "ach", "blik", "usdc"],
+      codeWindows: [
+        {
+          filename: "request",
+          copyable: true,
+          code: `$ curl https://api.lumina.dev/v1/charges \\
   -u sk_live_…: \\
   -d amount=12000 \\
   -d currency=eur \\
   -d method=card`,
-      pills: ["visa", "mastercard", "amex", "apple_pay", "ideal", "pix", "sepa_dd", "ach", "blik", "usdc"],
+        },
+        {
+          filename: "response · 201",
+          badge: "38ms",
+          badgeTone: "ok",
+          code: `{
+  "id": "ch_9fKb2Lq",
+  "status": "authorized",
+  "net": 11964
+}`,
+        },
+      ],
     },
     {
-      _type: "featureSplitBlock",
+      _type: "productFeatureBlock",
+      mock: "payouts",
       anchor: "payouts",
-      eyebrow: "payouts",
+      kicker: "payouts",
       heading: "Pay thousands like you’d pay one.",
-      body: "Mass payouts to sellers, creators, and suppliers in 135 currencies. One API call carries the whole batch; each leg settles on the fastest rail available to it.",
-      flip: true,
-      mediaKind: "code",
-      codeFilename: "payouts.ts",
-      codeBadge: "node",
-      code: `await lumina.payouts.createBatch({
+      lead: "Mass payouts to sellers, creators, and suppliers in 135 currencies. One API call carries the whole batch; each leg settles on the fastest rail available to it.",
+      codeWindows: [
+        {
+          filename: "payouts.ts",
+          badge: "node",
+          code: `await lumina.payouts.createBatch({
   source: 'acct_main_eur',
   items: sellers.map(s => ({
     destination: s.iban,
@@ -50,53 +66,24 @@ const products = pageDoc({
   })),
 });
 // 1,847 legs · 14 rails · one call`,
-    },
-    {
-      _type: "featureSplitBlock",
-      anchor: "fx",
-      eyebrow: "fx",
-      heading: "Mid-market, plus one number.",
-      body: "Every conversion is priced at the live mid-market rate plus a fixed margin you can read on a single line. No spreads that widen on Fridays.",
-      mediaKind: "code",
-      codeFilename: "fx.quote",
-      codeBadge: "t+0",
-      code: `{
-  "pair": "eur→usd",
-  "mid": 1.0842,
-  "margin_bps": 25,
-  "your_rate": 1.0815,
-  "held_for": "30s"
-}`,
-      pills: ["EUR", "USD", "GBP", "JPY", "BRL", "PLN"],
-    },
-    {
-      _type: "comparisonTableBlock",
-      variant: "rates",
-      heading: "Indicative FX rates",
-      lead: "Live quotes stream over the API and hold for 30 seconds.",
-      columns: ["Pair", "Mid", "Your rate", "Margin"],
-      rows: [
-        { cells: ["EUR / USD", "1.0842", "1.0815", "25 bps"] },
-        { cells: ["EUR / GBP", "0.8531", "0.8510", "25 bps"] },
-        { cells: ["USD / JPY", "156.24", "155.85", "25 bps"] },
-        { cells: ["EUR / BRL", "5.9806", "5.9657", "25 bps"] },
-        { cells: ["EUR / PLN", "4.2811", "4.2704", "25 bps"] },
+        },
       ],
     },
     {
-      _type: "featureSplitBlock",
+      _type: "productFeatureBlock",
+      mock: "fx",
+      anchor: "fx",
+      kicker: "fx",
+      heading: "Mid-market, plus one number.",
+      lead: "Every conversion is priced at the live mid-market rate plus a fixed margin you can read on a single line. No spreads that widen on Fridays.",
+    },
+    {
+      _type: "productFeatureBlock",
+      mock: "accounts",
       anchor: "accounts",
-      eyebrow: "accounts",
+      kicker: "accounts",
       heading: "A ledger that closes itself.",
-      body: "Hold balances in 31 currencies with local account details in 12. Every charge, payout, and conversion writes a double-entry record the moment it happens.",
-      flip: true,
-      mediaKind: "code",
-      codeFilename: "ledger · acct_main_eur",
-      codeBadge: "11 Jun 2026",
-      code: `le_2vN8xR  charge ch_9fKb2Lq settled   +€119.64
-le_2vN8xQ  payout po_5cD1mT funded     −€4,210.00
-le_2vN8xP  fx eur→usd                  −€10,000.00
-le_2vN8xN  charge ch_9fKb1Xw settled   +€1,236.28`,
+      lead: "Hold balances in 31 currencies with local account details in 12. Every charge, payout, and conversion writes a double-entry record the moment it happens.",
     },
     {
       _type: "stickyStoryBlock",
@@ -183,9 +170,9 @@ le_2vN8xN  charge ch_9fKb1Xw settled   +€1,236.28`,
     },
     {
       _type: "logoMarqueeBlock",
-      label: "Plays well with your stack",
+      display: "chips",
+      heading: "Plays well with your stack.",
       items: ["Shopify", "Xero", "QuickBooks", "NetSuite", "Slack", "Zapier"],
-      speedSeconds: 40,
     },
     {
       _type: "articleCarouselBlock",

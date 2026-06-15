@@ -13,6 +13,7 @@ export const BLOCK_TYPES = [
   "statsBlock",
   "dashboardBlock",
   "featureSplitBlock",
+  "productFeatureBlock",
   "codeTabsBlock",
   "comparisonTableBlock",
   "pricingTiersBlock",
