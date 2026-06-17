@@ -42,7 +42,12 @@ export default function StickyStoryBlock({ eyebrow, heading, headingLevel, lead,
           }
         });
       },
-      { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
+      // Collapse the root to a single line at the viewport centre (where the
+      // sticky image is centred). The steps' paddings make their boxes
+      // contiguous, so exactly one step crosses the line at a time and the
+      // image hands off at the midpoint between two steps — not early, and no
+      // flicker from two adjacent steps sharing a tall activation band.
+      { rootMargin: "-50% 0px -50% 0px", threshold: 0 },
     );
     stepRefs.current.forEach((node) => node && observer.observe(node));
     return () => observer.disconnect();

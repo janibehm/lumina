@@ -224,16 +224,24 @@
   /* ---------- sticky scroll-sync ---------- */
   .sync { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 88px); align-items: start; }
   .sync-steps { display: flex; flex-direction: column; }
-  .sync-step { padding: clamp(80px, 16vh, 150px) 0; opacity: 0.4; transition: opacity 0.4s var(--ease); }
-  .sync-step:first-child { padding-top: clamp(24px, 4vh, 48px); }
-  .sync-step:last-child { padding-bottom: clamp(48px, 8vh, 96px); }
+  .sync-step { padding: clamp(56px, 12vh, 110px) 0; opacity: 0.4; transition: opacity 0.4s var(--ease); }
+  .sync-step:first-child { padding-top: clamp(8px, 2vh, 24px); }
+  /* Tail ≈ half the image height: just enough that the last step reaches
+     viewport centre (aligned with the centred image) right as the sticky
+     releases. Too small and the image bottom-aligns; too large and the last
+     text drifts above centre while the image stays pinned. */
+  .sync-step:last-child { padding-bottom: clamp(160px, 22vh, 240px); }
   .sync-step.active { opacity: 1; }
   .sync-step .stepno { font-family: var(--mono); font-size: 12px; color: var(--text-3); display: block; margin-bottom: 12px; transition: color 0.3s ease-out; }
   .sync-step.active .stepno { color: var(--accent-text); }
   .sync-step h3 { font-size: 22px; letter-spacing: -0.015em; margin-bottom: 10px; }
   .sync-step p { color: var(--text-2); font-size: 15.5px; max-width: 44ch; text-wrap: pretty; }
-  .sync-pin { position: sticky; top: max(100px, calc(50vh - 280px)); }
-  .sync-panels { position: relative; min-height: 480px; }
+  /* Pin the image so its middle rests at viewport centre (the sticky top is
+     50vh minus half the image height) — where steps activate — so the image's
+     middle tracks the active step on every step, first included. Sized to the
+     image (not the viewport) so it never gets pushed down before it sticks. */
+  .sync-pin { position: sticky; top: max(72px, calc(50vh - clamp(180px, 23vh, 260px))); }
+  .sync-panels { position: relative; width: 100%; min-height: clamp(360px, 46vh, 520px); }
   .sync-panel { position: absolute; inset: 0; opacity: 0; transform: translateY(10px); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); pointer-events: none; }
   .sync-panel.active { opacity: 1; transform: none; pointer-events: auto; }
   @media (max-width: 900px) {
