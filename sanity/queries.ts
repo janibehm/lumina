@@ -254,3 +254,12 @@ export const articleBySlugQuery = groq`
 export const articleSlugsQuery = groq`
   *[_type == "article" && defined(slug.current) && publishedAt <= now()].slug.current
 `;
+
+/** Titles + slugs of the latest articles, excluding the current one. */
+export const latestArticleLinksQuery = groq`
+  *[_type == "article" && defined(slug.current) && publishedAt <= now() && slug.current != $slug]
+    | order(publishedAt desc) [0...6] {
+      title,
+      "slug": slug.current
+    }
+`;
