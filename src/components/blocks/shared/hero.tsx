@@ -3,6 +3,7 @@ import { cn } from "@/lib/styles";
 import { Reveal } from "../reveal";
 import { HeroCanvas } from "./hero-canvas";
 import { TesseractField } from "./tesseract-field";
+import styles from "./hero.module.css";
 
 type Cta = { label?: string; href?: string };
 type TickerItem = { id?: string; amount?: string; latency?: string };
@@ -49,9 +50,9 @@ export default function HeroBlock({
   if (variant === "ticker") {
     const items = ticker.length ? [...ticker, ...ticker] : [];
     return (
-      <section className="hero">
-        <HeroCanvas />
-        <div className="container hero-inner">
+      <section className={styles.hero}>
+        <HeroCanvas className={styles.heroCanvas} />
+        <div className={cn("container", styles.heroInner)}>
           {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
           <Reveal as="h1" className="t-display">
             {heading}
@@ -66,14 +67,14 @@ export default function HeroBlock({
           </Reveal>
         </div>
         {items.length ? (
-          <div className="ticker marquee marquee-fade" aria-hidden="true">
+          <div className={cn(styles.ticker, "marquee marquee-fade")} aria-hidden="true">
             <div className="marquee-track">
               {items.map((t, i) => (
-                <span className="txn" key={`${t.id}-${i}`}>
+                <span className={styles.txn} key={`${t.id}-${i}`}>
                   <span>{t.id}</span>
-                  <span className="amt">{t.amount}</span>
+                  <span className={styles.amt}>{t.amount}</span>
                   <span>{t.latency}</span>
-                  <span className="ok">✓</span>
+                  <span className={styles.ok}>✓</span>
                 </span>
               ))}
             </div>
@@ -85,12 +86,12 @@ export default function HeroBlock({
 
   if (variant === "tesseract") {
     return (
-      <section className="section tight hero-tess">
-        <div className="hero-tess-bg">
-          <TesseractField />
+      <section className={cn("section tight", styles.heroTess)}>
+        <div className={styles.heroTessBg}>
+          <TesseractField className={styles.tesseractField} />
         </div>
         <div className="container">
-          <div className="sec-head hero-tess-head">
+          <div className={cn("sec-head", styles.heroTessHead)}>
             {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
             <Reveal as="h1" className="t-display">
               {heading}

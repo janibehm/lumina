@@ -1,0 +1,32 @@
+/* Block-private styling for the principles grid. */
+.principles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: clamp(24px, 4vw, 56px);
+}
+
+@media (max-width: 860px) {
+  .principles {
+    grid-template-columns: 1fr;
+  }
+}
+
+.no {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--accent-text);
+  display: block;
+  margin-bottom: 14px;
+}
+
+.principle h3 {
+  font-size: 19px;
+  letter-spacing: -0.015em;
+  margin-bottom: 10px;
+}
+
+.principle p {
+  font-size: 14.5px;
+  color: var(--text-2);
+  text-wrap: pretty;
+}

@@ -73,6 +73,34 @@ export const blocksProjection = groq`
       codeWindows[]{ filename, badge, badgeTone, copyable, code }
     },
 
+    _type == "devHeroBlock" => { heading, lead, install },
+
+    _type == "quickstartBlock" => {
+      anchor, heading,
+      steps[]{ num, label, filename, code }
+    },
+
+    _type == "apiReferenceBlock" => {
+      anchor, eyebrow, heading, lead,
+      endpoints[]{ method, path, summary, detail, code }
+    },
+
+    _type == "webhookFeedBlock" => { anchor, eyebrow, heading, lead, bullets },
+
+    _type == "cliBlock" => { anchor, heading, lead, filename, badge, code },
+
+    _type == "changelogTimelineBlock" => {
+      anchor, heading,
+      entries[]{ date, title, body, tag, major }
+    },
+
+    _type == "customerHeroBlock" => { heading, lead, aggHighlight, aggText },
+
+    _type == "caseStudyBlock" => {
+      logo, problem, heading, body, quote, attribution,
+      statValue, statUnit, statLabel, flip
+    },
+
     _type == "codeTabsBlock" => {
       anchor, eyebrow, heading, headingLevel, lead, bullets, flip,
       tabs[]{ label, filename, badge, code }
@@ -93,6 +121,11 @@ export const blocksProjection = groq`
       breakpoints[]{ upTo, plan, ratePct }
     },
 
+    _type == "securityBlock" => {
+      anchor, heading, body, footnotePrefix, linkLabel, linkHref,
+      badges[]{ label, sub }
+    },
+
     _type == "accordionBlock" => {
       eyebrow, heading, headingLevel, lead,
       items[]{ question, answer }
@@ -105,13 +138,23 @@ export const blocksProjection = groq`
 
     _type == "teamBlock" => {
       eyebrow, heading, lead,
-      members[]{ name, role, artVariant }
+      members[]{ name, role, initials }
     },
 
     _type == "timelineBlock" => {
       eyebrow, heading,
       entries[]{ marker, title, body }
     },
+
+    _type == "missionBlock" => {
+      paragraphs[]{ parts[]{ text, dim } }
+    },
+
+    _type == "principlesBlock" => {
+      items[]{ no, title, body }
+    },
+
+    _type == "pressBlock" => { prefix, linkLabel, linkHref, legal },
 
     _type == "quoteBlock" => { quote, author, role, metric },
 
@@ -128,7 +171,7 @@ export const blocksProjection = groq`
       infoGroups[]{ title, items[]{ label, value, href } }
     },
 
-    _type == "ctaBlock" => { heading, lead, primaryCta, secondaryCta, compliance },
+    _type == "ctaBlock" => { heading, lead, primaryCta, secondaryCta, compliance, newsletter },
 
     _type == "articleCarouselBlock" => {
       heading, headingLevel, viewAllLabel, viewAllHref, source, limit,

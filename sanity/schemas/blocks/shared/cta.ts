@@ -34,6 +34,12 @@ export const ctaBlock = defineType({
       title: "Compliance badges",
       of: [{ type: "string" }],
     }),
+    defineField({
+      name: "newsletter",
+      type: "boolean",
+      title: "Newsletter signup (instead of buttons)",
+      initialValue: false,
+    }),
   ],
   preview: {
     select: { blockName: "blockName", title: "heading" },

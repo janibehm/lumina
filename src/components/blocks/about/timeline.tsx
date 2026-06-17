@@ -1,4 +1,5 @@
-import { Reveal } from "./reveal";
+import { Reveal } from "../reveal";
+import styles from "./timeline.module.css";
 
 type Entry = { marker?: string; title?: string; body?: string };
 
@@ -8,6 +9,11 @@ export type TimelineBlockProps = {
   entries?: Entry[];
 };
 
+/**
+ * Timeline — company milestones as year/content rows. About-only block;
+ * styling lives in the co-located module (matches the lumina-claude
+ * `.tl-row`: 140px dim year column, full-width borders).
+ */
 export default function TimelineBlock({ eyebrow, heading, entries = [] }: TimelineBlockProps) {
   return (
     <section className="section">
@@ -20,17 +26,17 @@ export default function TimelineBlock({ eyebrow, heading, entries = [] }: Timeli
             </Reveal>
           </div>
         )}
-        <div className="timeline">
+        <Reveal className={styles.timeline}>
           {entries.map((entry, i) => (
-            <Reveal as="div" key={i} className="tl-entry">
-              <div className="marker">{entry.marker}</div>
+            <div key={i} className={styles.row}>
+              <span className={styles.yr}>{entry.marker}</span>
               <div>
                 <h3>{entry.title}</h3>
                 <p>{entry.body}</p>
               </div>
-            </Reveal>
+            </div>
           ))}
-        </div>
+        </Reveal>
       </div>
     </section>
   );

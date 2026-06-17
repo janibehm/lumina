@@ -1,0 +1,45 @@
+/* Block-private styling for the home stats strip. */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.numbers > div {
+  padding: 8px 40px;
+  border-left: 1px solid var(--border);
+}
+
+.numbers > div:first-child {
+  border-left: 0;
+  padding-left: 0;
+}
+
+.fig {
+  font-family: var(--mono);
+  font-size: clamp(36px, 4.4vw, 56px);
+  letter-spacing: -0.04em;
+  line-height: 1.1;
+}
+
+.fig sub {
+  font-size: 0.42em;
+  color: var(--text-3);
+  vertical-align: baseline;
+}
+
+.lbl {
+  margin-top: 10px;
+  font-size: 13.5px;
+  color: var(--text-3);
+}
+
+@media (max-width: 760px) {
+  .numbers {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+  .numbers > div {
+    border-left: 0;
+    padding: 0;
+  }
+}

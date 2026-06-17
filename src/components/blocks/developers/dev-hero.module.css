@@ -1,0 +1,6 @@
+/* Block-private styling for the developer hero. Shared primitives
+   (.container, .t-display, .lead, .install, .dollar) live in globals.css. */
+.devHero {
+  padding: clamp(72px, 9vw, 120px) 0 clamp(48px, 6vw, 72px);
+  border-bottom: 1px solid var(--border);
+}

@@ -1,7 +1,9 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { Reveal } from "./reveal";
+import { cn } from "@/lib/styles";
+import { Reveal } from "../reveal";
+import styles from "./calculator.module.css";
 
 type Breakpoint = { upTo?: number; plan?: string; ratePct?: number };
 
@@ -14,8 +16,7 @@ export type PricingCalculatorBlockProps = {
   breakpoints?: Breakpoint[];
 };
 
-const euro = (n: number) =>
-  `€${Math.round(n).toLocaleString("en-US")}`;
+const euro = (n: number) => `€${Math.round(n).toLocaleString("en-US")}`;
 
 export default function PricingCalculatorBlock({
   heading = "What would you pay?",
@@ -46,10 +47,10 @@ export default function PricingCalculatorBlock({
   return (
     <section className="section">
       <div className="container">
-        <Reveal className="calc">
+        <Reveal className={styles.calc}>
           <div>
             <h2 className="t-2">{heading}</h2>
-            <div className="vol">
+            <div className={styles.vol}>
               {euro(volume)} <small>/ month</small>
             </div>
             <input
@@ -71,22 +72,22 @@ export default function PricingCalculatorBlock({
               </p>
             ) : null}
           </div>
-          <div className="calc-out">
-            <div className="row">
-              <span className="k">Suggested plan</span>
-              <span className="plan-pill">{plan}</span>
+          <div className={styles.calcOut}>
+            <div className={styles.row}>
+              <span className={styles.k}>Suggested plan</span>
+              <span className={styles.planPill}>{plan}</span>
             </div>
-            <div className="row">
-              <span className="k">Effective rate</span>
-              <span className="v">{ratePct.toFixed(2)}%</span>
+            <div className={styles.row}>
+              <span className={styles.k}>Effective rate</span>
+              <span className={styles.v}>{ratePct.toFixed(2)}%</span>
             </div>
-            <div className="row">
-              <span className="k">Charges / month</span>
-              <span className="v">{Math.round(txns).toLocaleString("en-US")}</span>
+            <div className={styles.row}>
+              <span className={styles.k}>Charges / month</span>
+              <span className={styles.v}>{Math.round(txns).toLocaleString("en-US")}</span>
             </div>
-            <div className="row total">
-              <span className="k">Monthly cost</span>
-              <span className="v">{euro(cost)}</span>
+            <div className={cn(styles.row, styles.total)}>
+              <span className={styles.k}>Monthly cost</span>
+              <span className={styles.v}>{euro(cost)}</span>
             </div>
           </div>
         </Reveal>

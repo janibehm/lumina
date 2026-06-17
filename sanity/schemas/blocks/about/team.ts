@@ -1,5 +1,5 @@
 import { defineField, defineType } from "sanity";
-import { blockNameField } from "./_block-name";
+import { blockNameField } from "../_block-name";
 
 /** Team — a grid of people with role and abstract avatar art. */
 export const teamBlock = defineType({
@@ -22,11 +22,10 @@ export const teamBlock = defineType({
             defineField({ name: "name", type: "string", title: "Name" }),
             defineField({ name: "role", type: "string", title: "Role" }),
             defineField({
-              name: "artVariant",
+              name: "initials",
               type: "string",
-              title: "Avatar art",
-              options: { list: ["a", "b", "c", "d", "e", "f"] },
-              initialValue: "a",
+              title: "Avatar initials",
+              description: "Optional — derived from the name when blank.",
             }),
           ],
           preview: { select: { title: "name", subtitle: "role" } },

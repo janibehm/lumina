@@ -1,6 +1,7 @@
 import { cn } from "@/lib/styles";
 import { Reveal } from "../reveal";
 import { CopyButton } from "../copy-button";
+import styles from "./product-feature.module.css";
 
 type BadgeTone = "default" | "ok" | "accent";
 type CodeWin = { filename?: string; badge?: string; badgeTone?: BadgeTone; copyable?: boolean; code?: string };
@@ -40,7 +41,7 @@ function CodeWindow({ win }: { win: CodeWin }) {
 function SecHead({ kicker, heading, lead }: { kicker?: string; heading?: string; lead?: string }) {
   return (
     <Reveal className="sec-head">
-      {kicker ? <span className="prod-kicker">{kicker}</span> : null}
+      {kicker ? <span className={styles.prodKicker}>{kicker}</span> : null}
       <h2 className="t-1">{heading}</h2>
       {lead ? <p className="lead">{lead}</p> : null}
     </Reveal>
@@ -51,28 +52,28 @@ function SecHead({ kicker, heading, lead }: { kicker?: string; heading?: string;
 
 function PhoneCheckout() {
   return (
-    <div className="phone" aria-label="Checkout preview">
-      <div className="phone-screen">
-        <div className="merchant">
+    <div className={styles.phone} aria-label="Checkout preview">
+      <div className={styles.phoneScreen}>
+        <div className={styles.merchant}>
           <span>Fieldnote Coffee</span>
           <span className="mono" style={{ fontSize: 11 }}>
             order #2841
           </span>
         </div>
-        <div className="amount">€120.00</div>
-        <button className="paybtn" type="button">
-          {" Pay"}
+        <div className={styles.amount}>€120.00</div>
+        <button className={styles.paybtn} type="button">
+          {" Pay"}
         </button>
-        <div className="divider">or pay with card</div>
-        <div className="pfield">4242 4242 4242 4242</div>
-        <div className="prow">
-          <div className="pfield">12 / 28</div>
-          <div className="pfield">CVC</div>
+        <div className={styles.divider}>or pay with card</div>
+        <div className={styles.pfield}>4242 4242 4242 4242</div>
+        <div className={styles.prow}>
+          <div className={styles.pfield}>12 / 28</div>
+          <div className={styles.pfield}>CVC</div>
         </div>
-        <button className="paybtn alt" type="button">
+        <button className={cn(styles.paybtn, styles.alt)} type="button">
           Pay €120.00
         </button>
-        <div className="secure">Encrypted · PCI-DSS L1 · lumina</div>
+        <div className={styles.secure}>Encrypted · PCI-DSS L1 · lumina</div>
       </div>
     </div>
   );
@@ -93,7 +94,7 @@ function PayoutBatch() {
         <span>batch po_batch_4Tn2 · 1,847 payouts</span>
         <span className="pill ok">processing</span>
       </div>
-      <table className="table payout-mock">
+      <table className={cn("table", styles.payoutMock)}>
         <tbody>
           {PAYOUT_ROWS.map((r) => (
             <tr key={r.name}>
@@ -122,8 +123,8 @@ const FX_RATES = [
 
 function FxConverter() {
   return (
-    <div className="fx-conv" aria-label="Currency converter">
-      <div className="fx-row">
+    <div className={styles.fxConv} aria-label="Currency converter">
+      <div className={styles.fxRow}>
         <input type="text" inputMode="decimal" value="10,000.00" readOnly aria-label="Amount" />
         <select defaultValue="EUR" aria-label="From currency">
           {FX_CURRENCIES.map((c) => (
@@ -133,14 +134,14 @@ function FxConverter() {
           ))}
         </select>
       </div>
-      <div className="fx-mid">
+      <div className={styles.fxMid}>
         <span>mid 1.0842 · margin 25 bps</span>
-        <span className="line" />
+        <span className={styles.line} />
         <span>t+0</span>
       </div>
-      <div className="fx-row">
+      <div className={styles.fxRow}>
         <div>
-          <div className="fx-out">
+          <div className={styles.fxOut}>
             10,814.89 <small>USD</small>
           </div>
         </div>
@@ -201,14 +202,14 @@ const LEDGER_ROWS = [
 function AccountsLedger() {
   return (
     <Reveal>
-      <div className="bal-cards">
+      <div className={styles.balCards}>
         {BALANCES.map((b) => (
-          <div className="bal-card" key={b.cur}>
-            <div className="cur">
+          <div className={styles.balCard} key={b.cur}>
+            <div className={styles.cur}>
               <span>{b.cur}</span>
               <span>{b.iban}</span>
             </div>
-            <div className="amt">{b.amt}</div>
+            <div className={styles.amt}>{b.amt}</div>
           </div>
         ))}
       </div>
@@ -254,12 +255,12 @@ export default function ProductFeatureBlock({
   codeWindows = [],
 }: ProductFeatureBlockProps) {
   return (
-    <section className="prod" id={anchor}>
+    <section className={styles.prod} id={anchor}>
       <div className="container">
         <SecHead kicker={kicker} heading={heading} lead={lead} />
 
         {mock === "payments" ? (
-          <div className="prod-grid">
+          <div className={styles.prodGrid}>
             <Reveal>
               {codeWindows.map((win, i) => (
                 <div key={i} style={i > 0 ? { marginTop: 12 } : undefined}>
@@ -267,7 +268,7 @@ export default function ProductFeatureBlock({
                 </div>
               ))}
               {pills.length ? (
-                <div className="methods-row">
+                <div className={styles.methodsRow}>
                   {pills.map((p) => (
                     <span className="pill" key={p}>
                       {p}
@@ -276,25 +277,23 @@ export default function ProductFeatureBlock({
                 </div>
               ) : null}
             </Reveal>
-            <Reveal delay={1} className="phone-wrap">
+            <Reveal delay={1} className={styles.phoneWrap}>
               <PhoneCheckout />
             </Reveal>
           </div>
         ) : null}
 
         {mock === "payouts" ? (
-          <div className="prod-grid">
+          <div className={styles.prodGrid}>
             <Reveal>
               <PayoutBatch />
             </Reveal>
-            <Reveal delay={1}>
-              {codeWindows[0] ? <CodeWindow win={codeWindows[0]} /> : null}
-            </Reveal>
+            <Reveal delay={1}>{codeWindows[0] ? <CodeWindow win={codeWindows[0]} /> : null}</Reveal>
           </div>
         ) : null}
 
         {mock === "fx" ? (
-          <div className="prod-grid">
+          <div className={styles.prodGrid}>
             <Reveal>
               <FxConverter />
             </Reveal>

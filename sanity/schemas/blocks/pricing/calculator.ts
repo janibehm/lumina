@@ -1,5 +1,5 @@
 import { defineField, defineType } from "sanity";
-import { blockNameField } from "./_block-name";
+import { blockNameField } from "../_block-name";
 
 /** Pricing calculator — interactive volume → cost estimator. The rate
  *  curve is computed client-side from the configured tiers. */

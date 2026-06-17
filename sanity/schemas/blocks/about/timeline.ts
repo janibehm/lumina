@@ -1,5 +1,5 @@
 import { defineField, defineType } from "sanity";
-import { blockNameField } from "./_block-name";
+import { blockNameField } from "../_block-name";
 
 /** Timeline — chronological entries (company history). */
 export const timelineBlock = defineType({
