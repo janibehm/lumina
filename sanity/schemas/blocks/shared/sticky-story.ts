@@ -12,6 +12,21 @@ export const stickyStoryBlock = defineType({
   title: "Sticky story",
   fields: [
     blockNameField,
+    defineField({
+      name: "variant",
+      type: "string",
+      title: "Panel content",
+      description:
+        "Media fills the panel (images/video). Code centres content-height code windows so they stay aligned with the active step.",
+      options: {
+        list: [
+          { title: "Media (image / video)", value: "media" },
+          { title: "Code windows", value: "code" },
+        ],
+        layout: "radio",
+      },
+      initialValue: "media",
+    }),
     defineField({ name: "eyebrow", type: "string", title: "Eyebrow" }),
     defineField({ name: "heading", type: "string", title: "Heading" }),
     headingLevelField("h2"),

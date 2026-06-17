@@ -87,6 +87,7 @@ const products = pageDoc({
     },
     {
       _type: "stickyStoryBlock",
+      variant: "code",
       heading: "How it fits together.",
       lead: "Four products as four stages of one money flow. A marketplace sale, start to finish.",
       steps: [

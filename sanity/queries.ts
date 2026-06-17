@@ -36,7 +36,7 @@ export const blocksProjection = groq`
     _type == "logoMarqueeBlock" => { display, heading, label, items, speedSeconds },
 
     _type == "stickyStoryBlock" => {
-      eyebrow, heading, headingLevel, lead,
+      variant, eyebrow, heading, headingLevel, lead,
       steps[]{
         stepno, title, body, filename, badge, badgeTone, code, imageUrl, imageAlt,
         "uploadedImageUrl": image.asset->url,

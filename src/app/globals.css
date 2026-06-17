@@ -244,6 +244,15 @@
   .sync-panels { position: relative; width: 100%; min-height: clamp(360px, 46vh, 520px); }
   .sync-panel { position: absolute; inset: 0; opacity: 0; transform: translateY(10px); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); pointer-events: none; }
   .sync-panel.active { opacity: 1; transform: none; pointer-events: auto; }
+  /* `code` variant: panels are content-height code windows (shorter than the
+     box), so centre them vertically to keep them aligned with the active step.
+     Media panels (default) fill the box and are unaffected. */
+  .sync-code .sync-panel { display: flex; flex-direction: column; justify-content: center; }
+  /* Code-only first-step tail. Set to half the panel height (the centred code
+     window's centre offset) minus half the text block, so the first step's
+     text lands level with the centred code panel — not below it. Scoped to
+     `.sync-code`, so the home (media) version is untouched. */
+  .sync-code .sync-step:first-child { padding-top: calc(clamp(180px, 23vh, 260px) - 44px); }
   @media (max-width: 900px) {
     .sync { display: block; }
     .sync-pin { position: static; }
