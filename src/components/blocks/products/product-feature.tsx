@@ -1,6 +1,7 @@
 import { cn } from "@/lib/styles";
 import { Reveal } from "../reveal";
 import { CopyButton } from "../copy-button";
+import { FxConverter } from "./fx-converter";
 import styles from "./product-feature.module.css";
 
 type BadgeTone = "default" | "ok" | "accent";
@@ -112,7 +113,6 @@ function PayoutBatch() {
   );
 }
 
-const FX_CURRENCIES = ["EUR", "USD", "GBP", "JPY", "BRL", "PLN"];
 const FX_RATES = [
   { pair: "EUR / USD", mid: "1.0842", rate: "1.0815", margin: "25 bps" },
   { pair: "EUR / GBP", mid: "0.8531", rate: "0.8510", margin: "25 bps" },
@@ -120,42 +120,6 @@ const FX_RATES = [
   { pair: "EUR / BRL", mid: "5.9806", rate: "5.9657", margin: "25 bps" },
   { pair: "EUR / PLN", mid: "4.2811", rate: "4.2704", margin: "25 bps" },
 ];
-
-function FxConverter() {
-  return (
-    <div className={styles.fxConv} aria-label="Currency converter">
-      <div className={styles.fxRow}>
-        <input type="text" inputMode="decimal" value="10,000.00" readOnly aria-label="Amount" />
-        <select defaultValue="EUR" aria-label="From currency">
-          {FX_CURRENCIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-      </div>
-      <div className={styles.fxMid}>
-        <span>mid 1.0842 · margin 25 bps</span>
-        <span className={styles.line} />
-        <span>t+0</span>
-      </div>
-      <div className={styles.fxRow}>
-        <div>
-          <div className={styles.fxOut}>
-            10,814.89 <small>USD</small>
-          </div>
-        </div>
-        <select defaultValue="USD" aria-label="To currency">
-          {FX_CURRENCIES.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-      </div>
-    </div>
-  );
-}
 
 function FxRates() {
   return (
