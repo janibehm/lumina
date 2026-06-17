@@ -497,7 +497,11 @@
   .integrations span:hover { color: var(--text-2); border-color: var(--border-strong); }
 
   /* contact */
-  .contact-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(40px, 6vw, 88px); align-items: start; padding: clamp(64px, 8vw, 104px) 0; }
+  /* Vertical padding lives on the section, not here: `.contact-grid` shares its
+     element with `.container`, whose (unlayered) `padding: 0 24px` would
+     otherwise override a `padding` shorthand set in this layer and zero it out. */
+  .contact-section { padding: clamp(64px, 8vw, 104px) 0; }
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(40px, 6vw, 88px); align-items: start; }
   @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
   .cform { display: flex; flex-direction: column; gap: 20px; }
   .cform .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }

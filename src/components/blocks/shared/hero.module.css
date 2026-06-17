@@ -114,6 +114,12 @@
   margin-bottom: 0;
 }
 
+/* Left-align the CTAs with the text's left edge (the global `.hero-actions`
+   defaults to centred for the home ticker hero). */
+.heroTessHead :global(.hero-actions) {
+  justify-content: flex-start;
+}
+
 /* Push the cube toward the right of the section. */
 .tesseractField {
   position: relative;

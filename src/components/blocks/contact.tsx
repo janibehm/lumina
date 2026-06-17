@@ -32,7 +32,7 @@ export default function ContactBlock({
   const [sent, setSent] = useState(false);
 
   return (
-    <section>
+    <section className="contact-section">
       <div className="container contact-grid">
         <div>
           <Reveal as="h1" className="t-1">
