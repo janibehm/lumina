@@ -63,7 +63,7 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   if (!article) notFound();
 
   return (
-    <main>
+    <>
       <div className={cn("art-hero", `art-${article.artVariant || "a"}`, article.artGrid && "art-grid")} />
       <header className="art-head">
         <div className="meta">
@@ -84,6 +84,6 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
         <ProseRenderer value={article.body} />
       </article>
       <div className="section" />
-    </main>
+    </>
   );
 }

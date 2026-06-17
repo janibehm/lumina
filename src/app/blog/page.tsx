@@ -28,7 +28,7 @@ export default async function BlogPage() {
   const articles = await getArticles();
 
   return (
-    <main>
+    <>
       <BlogIndexBlock
         heading="Writing."
         lead="Engineering notes and product decisions, written by the people who made them."
@@ -39,6 +39,6 @@ export default async function BlogPage() {
         heading="Get the changelog."
         lead="One email a month. What shipped, what changed, no marketing."
       />
-    </main>
+    </>
   );
 }

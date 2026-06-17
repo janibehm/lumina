@@ -46,7 +46,7 @@ export default async function Home() {
 
   // Fallback hero so the app renders before a Sanity dataset is wired up.
   return (
-    <main>
+    <>
       <section className="section">
         <div className="container narrow" style={{ textAlign: "center", paddingTop: 64 }}>
           <span className="eyebrow">Lumina starter</span>
@@ -65,6 +65,6 @@ export default async function Home() {
           </div>
         </div>
       </section>
-    </main>
+    </>
   );
 }
