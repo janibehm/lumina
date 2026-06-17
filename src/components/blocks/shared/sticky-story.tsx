@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/styles";
 import { Reveal } from "../reveal";
-import { Heading, CodeWindow, type BadgeTone } from "../_ui";
+import { Heading, type BadgeTone } from "../_ui";
+import { TypedCode } from "./typed-code";
 
 type Step = {
   stepno?: string;
@@ -158,7 +159,13 @@ export default function StickyStoryBlock({
                         <img src={imageSrc} alt={imageAlt} loading="lazy" />
                       </div>
                     ) : (
-                      <CodeWindow filename={step.filename} badge={step.badge} badgeTone={step.badgeTone} code={step.code} />
+                      <TypedCode
+                        filename={step.filename}
+                        badge={step.badge}
+                        badgeTone={step.badgeTone}
+                        code={step.code}
+                        active={active === i}
+                      />
                     )}
                   </div>
                 );

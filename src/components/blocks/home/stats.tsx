@@ -1,4 +1,5 @@
 import { Reveal } from "../reveal";
+import { CountUp } from "./count-up";
 import styles from "./stats.module.css";
 
 type StatItem = { value?: string; unit?: string; label?: string };
@@ -14,7 +15,7 @@ export default function StatsBlock({ items = [] }: StatsBlockProps) {
           {items.map((item, i) => (
             <div key={i}>
               <div className={styles.fig}>
-                {item.value}
+                <CountUp value={item.value} />
                 {item.unit ? <sub>{item.unit}</sub> : null}
               </div>
               <div className={styles.lbl}>{item.label}</div>

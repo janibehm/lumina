@@ -18,3 +18,27 @@
 .dim {
   color: var(--text-3);
 }
+
+/* White words fill from grey to white on load, word by word (staggered via
+   per-word inline animation-delay). `both` keeps each word grey until its
+   delay, then fills it in. The `.dim` runs above are untouched (stay grey). */
+@keyframes missionFill {
+  from {
+    color: var(--text-3);
+  }
+  to {
+    color: var(--text);
+  }
+}
+
+.word {
+  color: var(--text);
+  animation: missionFill 0.5s var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    animation: none;
+    color: var(--text);
+  }
+}
