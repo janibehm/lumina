@@ -1,6 +1,12 @@
 #!/usr/bin/env node
 // Run every seed script in order. Requires NEXT_PUBLIC_SANITY_PROJECT_ID,
 // NEXT_PUBLIC_SANITY_DATASET and SANITY_API_WRITE_TOKEN in .env.local.
+//
+// ⚠️  DESTRUCTIVE: every seed uses `createOrReplace`, which OVERWRITES the
+// whole document — including any text edited in the Studio. Treat the Studio
+// as the source of truth once content goes live; do NOT re-run these against a
+// dataset with real edits. To add/replace a single field or asset on an
+// existing document, write a one-off `client.patch(id).set({...})` instead.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";

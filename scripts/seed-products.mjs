@@ -187,7 +187,7 @@ const products = pageDoc({
       lead: "Send your first test charge today and watch it move through the whole flow.",
       primaryCta: { label: "Start building", href: "/developers" },
       secondaryCta: { label: "Talk to sales", href: "/contact" },
-      compliance: ["SOC 2 Type II", "PCI-DSS Level 1", "ISO 27001"],
+      compliance: ["Independently audited", "GDPR-ready", "EU data residency"],
     },
   ],
 });

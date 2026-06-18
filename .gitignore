@@ -46,6 +46,9 @@ styled-system-studio
 
 # media
 /PHOTOS_AND_VIDEOS
+# image source assets — not committed; uploaded to Sanity instead
+/scripts/assets
+lumina kuvia/
 # editor
 *.code-workspace
 .vscode/

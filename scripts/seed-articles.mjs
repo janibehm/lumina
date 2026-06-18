@@ -1,6 +1,22 @@
 #!/usr/bin/env node
 // Seed blog categories + articles. Safe to re-run (createOrReplace).
-import { seed, withKeys } from "./lib/sanity.mjs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { seed, withKeys, getClient, uploadImage } from "./lib/sanity.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const asset = (...p) => join(here, "assets", ...p);
+
+// Generated indigo-on-black cover art, one per article (scripts/assets/articles).
+// Keyed by article _id → source file + alt. Filled into the `coverImage` slot.
+const coverArt = {
+  "article-settlement": { file: "1.png", alt: "Abstract double-entry ledger — two columns of figures aligning, a thread of light linking a debit to its credit" },
+  "article-fx": { file: "2.png", alt: "Two interlocking streams of exchange-rate figures meeting at a steady midpoint" },
+  "article-webhooks": { file: "3.png", alt: "A signal arcing toward an endpoint, a faint duplicate fading harmlessly, over an immutable event log" },
+  "article-local-methods": { file: "4.png", alt: "A row of dark checkout buttons with a single one lit in indigo" },
+  "article-changelog-q1": { file: "5.png", alt: "A clean timeline of milestones, several marked shipped with a soft glow" },
+  "article-emi-license": { file: "6.png", alt: "A vault-like scene — safeguarded columns of light beneath a ring of EU stars" },
+};
 
 // Portable Text helpers — withKeys adds _key to blocks and spans.
 const p = (text) => ({ _type: "block", style: "normal", markDefs: [], children: [{ _type: "span", text, marks: [] }] });
@@ -25,7 +41,7 @@ const articles = [
     featured: true,
     publishedAt: "2026-05-28T09:00:00.000Z",
     readingTimeMinutes: 9,
-    author: { name: "Akseli Virtanen", role: "Settlement infrastructure" },
+    author: { name: "Akseli Virtanen", role: "CTO, co-founder" },
     body: [
       p("A card charge clears networks, acquirers, and clearing windows before the money is really yours — usually a day or two later. Ours lands as spendable balance in 1.2 seconds. This is how, and what it costs us."),
       p("When a customer taps Pay, two very different things happen. The first is fast: the card network authorizes the charge in tens of milliseconds. The second is slow: the actual money crawls through clearing files, batch windows, and bank cut-off times, arriving in the merchant’s account one to two business days later — longer over weekends."),
@@ -53,7 +69,7 @@ const articles = [
     readingTimeMinutes: 7,
     author: { name: "Salla Niemi", role: "Markets engineering" },
     body: [
-      p("Banks widen spreads when markets are closed, volatile, or simply when it’s Friday. We charge mid-market plus 25 basis points, always. Holding that promise through weekends and rate shocks is an engineering problem, not a pricing one."),
+      p("Banks widen spreads when markets are closed, volatile, or simply when it’s Friday. We publish one margin and hold to it — mid-market plus 25 basis points, with a disclosed weekend buffer and nothing hidden. Keeping that predictable through weekends and rate shocks is an engineering problem, not a pricing one."),
       h2("What “mid-market” means"),
       p("There is no single official exchange rate. There are venues — EBS, LMAX, Currenex, a dozen others — each with its own order book. “Mid-market” is a constructed number: the midpoint between the best bid and best ask across the venues you trust, weighted by depth. We compute our mid from five institutional venues, refreshed every 50ms for major pairs, trimming outliers before the midpoint is taken."),
       h2("The rate stream"),
@@ -111,7 +127,7 @@ res.sendStatus(200);  // duplicate: ack and drop`),
     artVariant: "d",
     publishedAt: "2026-04-16T09:00:00.000Z",
     readingTimeMinutes: 5,
-    author: { name: "Ana Reis", role: "Product" },
+    author: { name: "Ana Barros", role: "Developer experience" },
     body: [
       p("Cards are the default in the boardroom and a minority at checkout in most of the world. In Brazil it is Pix; in the Netherlands, iDEAL; in Poland, BLIK. Offer the wrong button first and conversion quietly leaks, market by market."),
       p("Lumina exposes every local method through the same charge object, with the same settlement currency of your choice. You don’t integrate Pix — you set method to pix and the rest is identical: one webhook stream, one ledger, one reconciliation. The hard part is not the integration; it is knowing which method to surface to which customer, which we infer from locale, device, and amount."),
@@ -126,11 +142,11 @@ res.sendStatus(200);  // duplicate: ack and drop`),
     category: "category-product",
     artVariant: "e",
     artGrid: true,
-    publishedAt: "2026-03-27T09:00:00.000Z",
+    publishedAt: "2026-06-10T09:00:00.000Z",
     readingTimeMinutes: 4,
-    author: { name: "Marko Salo", role: "Product" },
+    author: { name: "Marko Tikkanen", role: "Rails & partners" },
     body: [
-      p("A quiet quarter by design — fewer features, more depth on the ones that move money. Highlights below; the full log is in the developer changelog."),
+      p("A quiet quarter by design — fewer features, more depth on the ones that matter most. Highlights below; the full log is in the developer changelog."),
       p("Payout schedules let you batch and time payouts per recipient with splits, so a marketplace can pay sellers on their own cadence without a cron job. Smarter retries watch issuer behavior and re-present declined charges at the moment they’re most likely to succeed, lifting recovered revenue without annoying customers."),
       p("And EU data residency is now available on every plan, not just Enterprise — pin storage and processing to the EEA with a single setting."),
     ],
@@ -144,7 +160,7 @@ res.sendStatus(200);  // duplicate: ack and drop`),
     artVariant: "f",
     publishedAt: "2026-03-05T09:00:00.000Z",
     readingTimeMinutes: 5,
-    author: { name: "Liis Tamm", role: "Compliance" },
+    author: { name: "Lena Moreau", role: "Risk & compliance" },
     body: [
       p("As of this month, Lumina Financial Technologies Oy holds an Electronic Money Institution license, supervised by the Finnish Financial Supervisory Authority and passported across the EEA."),
       p("In practice it means customer funds are safeguarded in segregated accounts, held apart from our operating capital, and protected if anything ever happened to us. It means we can issue IBANs and hold balances in our own right rather than through a sponsor bank. And for you, day to day, it changes nothing: the same API, the same rates, the same dashboard."),
@@ -153,25 +169,37 @@ res.sendStatus(200);  // duplicate: ack and drop`),
   },
 ];
 
+const client = getClient();
+
+// Content-addressed: re-running reuses the same asset instead of duplicating.
+async function coverImageFor(id) {
+  const art = coverArt[id];
+  if (!art) return undefined;
+  return uploadImage(client, asset("articles", art.file), { alt: art.alt });
+}
+
 const docs = [
   ...categories,
-  ...articles.map((a) =>
-    withKeys({
-      _id: a._id,
-      _type: "article",
-      title: a.title,
-      slug: { _type: "slug", current: a.slug },
-      excerpt: a.excerpt,
-      artVariant: a.artVariant,
-      artGrid: a.artGrid || false,
-      featured: a.featured || false,
-      publishedAt: a.publishedAt,
-      readingTimeMinutes: a.readingTimeMinutes,
-      category: { _type: "reference", _ref: a.category },
-      author: a.author,
-      body: a.body,
-    }),
-  ),
+  ...(await Promise.all(
+    articles.map(async (a) =>
+      withKeys({
+        _id: a._id,
+        _type: "article",
+        title: a.title,
+        slug: { _type: "slug", current: a.slug },
+        excerpt: a.excerpt,
+        artVariant: a.artVariant,
+        artGrid: a.artGrid || false,
+        featured: a.featured || false,
+        publishedAt: a.publishedAt,
+        readingTimeMinutes: a.readingTimeMinutes,
+        category: { _type: "reference", _ref: a.category },
+        author: a.author,
+        coverImage: await coverImageFor(a._id),
+        body: a.body,
+      }),
+    ),
+  )),
 ];
 
 await seed(docs);

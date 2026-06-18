@@ -5,7 +5,7 @@ import { useMemo, useState } from "react";
 import { cn } from "@/lib/styles";
 import { formatDate } from "@/lib/format";
 import { Reveal } from "../reveal";
-import { ArticleCard, type ArticleCardData } from "../shared/article-card";
+import { ArticleArt, ArticleCard, type ArticleCardData } from "../shared/article-card";
 import styles from "./blog-index.module.css";
 
 type Filter = { label: string; value: string };
@@ -73,7 +73,7 @@ export default function BlogIndexBlock({ heading, lead, articles = [] }: BlogInd
             {featured ? (
               <Reveal>
                 <Link className={styles.featured} href={featured.slug ? `/blog/${featured.slug}` : "/blog"}>
-                  <div className={cn("post-art", `art-${featured.artVariant || "a"}`, featured.artGrid && "art-grid")} />
+                  <ArticleArt article={featured} />
                   <div>
                     <div className={styles.meta}>
                       {featured.category?.title ? <span>{featured.category.title}</span> : null}

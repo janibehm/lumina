@@ -15,6 +15,7 @@ export const articleCardProjection = groq`
   artVariant,
   artGrid,
   featured,
+  coverImage{ ..., "alt": coalesce(alt, asset->altText) },
   "category": category->{title, "slug": slug.current}
 `;
 

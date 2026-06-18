@@ -1,6 +1,24 @@
 #!/usr/bin/env node
 // Seed the homePage singleton. Safe to re-run (createOrReplace).
-import { seed, withKeys } from "./lib/sanity.mjs";
+import { fileURLToPath } from "node:url";
+import { dirname, join } from "node:path";
+import { seed, withKeys, getClient, uploadImage } from "./lib/sanity.mjs";
+
+const here = dirname(fileURLToPath(import.meta.url));
+const asset = (...p) => join(here, "assets", ...p);
+
+// Generated indigo-on-black panels for the "one transaction" story
+// (scripts/assets/home), filling steps 01–05.
+// Content-addressed uploads: re-running reuses assets instead of duplicating.
+const client = getClient();
+const panel = (file, alt) => uploadImage(client, asset("home", file), { alt });
+const [createdImg, authorizedImg, routedImg, settledImg, reconciledImg] = await Promise.all([
+  panel("1.png", "POST /v1/charges glowing on a dark laptop screen — a single API request"),
+  panel("2.png", "Two payment cards edge-on with a pulse of indigo light between them — network authorization"),
+  panel("3.png", "Glowing routes arcing over a dark globe — choosing the cheapest settlement rail"),
+  panel("4.png", "Brushed-metal coins settling onto an indigo-lit surface with a ripple — funds landing"),
+  panel("5.png", "Two columns of figures aligned by a thread of light — the ledger matching the money"),
+]);
 
 const home = withKeys({
   _id: "homePage",
@@ -13,8 +31,8 @@ const home = withKeys({
     {
       _type: "heroBlock",
       variant: "ticker",
-      heading: "Move money like it’s data.",
-      lead: "Lumina is one API for the full life of a transaction — accept payments, send payouts, convert currencies, and hold balances in 135 currencies.",
+      heading: "Financial infrastructure in one API.",
+      lead: "Lumina is one API for the full life of a transaction — accept payments, send payouts in 135 currencies, convert currencies, and hold multi-currency balances.",
       primaryCta: { label: "Start building", href: "/developers" },
       secondaryCta: { label: "Talk to sales", href: "/contact" },
       ticker: [
@@ -30,7 +48,7 @@ const home = withKeys({
     },
     {
       _type: "logoMarqueeBlock",
-      items: ["VISA", "Mastercard", "AMEX", "ACH", "SEPA Instant", "iDEAL", "Pix", "BACS", "Apple Pay", "USDC"],
+      items: ["Visa", "Mastercard", "Amex", "ACH", "SEPA Instant", "iDEAL", "Pix", "BACS", "Apple Pay", "USDC"],
       speedSeconds: 52,
     },
     {
@@ -41,8 +59,7 @@ const home = withKeys({
         {
           stepno: "01",
           title: "Created",
-          imageUrl: "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=1200&q=80&auto=format&fit=crop",
-          imageAlt: "Source code on a laptop screen — a single API request",
+          image: createdImg,
           body: "One POST request. The charge exists — idempotent, versioned, yours to query forever.",
           filename: "POST /v1/charges",
           badge: "201",
@@ -59,9 +76,8 @@ const home = withKeys({
         {
           stepno: "02",
           title: "Authorized",
-          imageUrl: "https://images.unsplash.com/photo-1556742502-ec7c0e9f34b1?w=1200&q=80&auto=format&fit=crop",
-          imageAlt: "Payment cards — network authorization in one round trip",
-          body: "Risk scoring and network authorization in a single round trip. 38 ms at the median.",
+          image: authorizedImg,
+          body: "Risk scoring and network authorization in a single round trip — 38 ms on this charge, against a 47 ms global median.",
           filename: "event: charge.authorized",
           badge: "38ms",
           badgeTone: "ok",
@@ -78,8 +94,7 @@ const home = withKeys({
         {
           stepno: "03",
           title: "Routed",
-          imageUrl: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?w=1200&q=80&auto=format&fit=crop",
-          imageAlt: "A connected global network — choosing the cheapest rail",
+          image: routedImg,
           body: "Lumina picks the cheapest rail that meets your settlement window — and shows you the cost before the money moves.",
           filename: "event: charge.routed",
           badge: "sepa_instant",
@@ -95,8 +110,7 @@ const home = withKeys({
         {
           stepno: "04",
           title: "Settled",
-          imageUrl: "https://images.unsplash.com/photo-1526304640581-d334cdbbf45e?w=1200&q=80&auto=format&fit=crop",
-          imageAlt: "Stacked coins — funds landing in your balance",
+          image: settledImg,
           body: "Funds land in your Lumina balance, net of one transparent fee. No T+2. No mystery holds.",
           filename: "event: charge.settled",
           badge: "settled",
@@ -112,8 +126,7 @@ const home = withKeys({
         {
           stepno: "05",
           title: "Reconciled",
-          imageUrl: "https://images.unsplash.com/photo-1554224155-6726b3ff858f?w=1200&q=80&auto=format&fit=crop",
-          imageAlt: "Calculator and ledgers — the books matching the money",
+          image: reconciledImg,
           body: "The ledger entry writes itself and maps to the payout that carries it. Your books match the money, always.",
           filename: "event: charge.reconciled",
           badge: "ledger",
@@ -143,7 +156,7 @@ const home = withKeys({
       _type: "statsBlock",
       items: [
         { value: "47", unit: "ms", label: "Median authorization, global" },
-        { value: "99.99", unit: "%", label: "Uptime, trailing twelve months" },
+        { value: "99.99", unit: "%", label: "Uptime, trailing 90 days" },
         { value: "135", label: "Settlement currencies" },
       ],
     },
@@ -169,7 +182,7 @@ const home = withKeys({
     {
       _type: "featureSplitBlock",
       heading: "Ship in an afternoon.",
-      body: "Typed SDKs in five languages, webhooks with exactly-once delivery, and a CLI that replays production events locally.",
+      body: "Typed SDKs in five languages, webhooks with at-least-once delivery, and a CLI that replays production events locally.",
       installCommand: "npm install @lumina/node",
       cta: { label: "Explore the docs", href: "/developers", accent: true },
       mediaKind: "code",
@@ -195,7 +208,7 @@ const charge = await lumina.charges.create({
     },
     {
       _type: "articleCarouselBlock",
-      heading: "Latest from the blog",
+      heading: "Latest from the blog.",
       viewAllLabel: "All posts",
       viewAllHref: "/blog",
       source: "latest",
@@ -203,11 +216,11 @@ const charge = await lumina.charges.create({
     },
     {
       _type: "ctaBlock",
-      heading: "Start moving money.",
+      heading: "Get started in minutes.",
       lead: "Create an account and send your first test charge in minutes. No contracts, no minimums.",
       primaryCta: { label: "Start building", href: "/developers" },
       secondaryCta: { label: "Talk to sales", href: "/contact" },
-      compliance: ["SOC 2 Type II", "PCI-DSS Level 1", "ISO 27001"],
+      compliance: ["Independently audited", "GDPR-ready", "EU data residency"],
     },
   ],
 });

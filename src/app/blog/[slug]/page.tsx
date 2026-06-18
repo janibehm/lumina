@@ -5,6 +5,8 @@ import { ArticleBack } from "@/components/blog/article-back";
 import { cn } from "@/lib/styles";
 import { formatDate } from "@/lib/format";
 import { ProseRenderer } from "@/components/blog/prose-renderer";
+import type { SanityImageRef } from "@/components/blocks/types";
+import { urlFor } from "../../../../sanity/image";
 import { client } from "../../../../sanity/client";
 import { articleBySlugQuery, articleSlugsQuery, latestArticleLinksQuery } from "../../../../sanity/queries";
 
@@ -17,6 +19,7 @@ type Article = {
   readingTimeMinutes?: number;
   artVariant?: string;
   artGrid?: boolean;
+  coverImage?: SanityImageRef | null;
   seoTitle?: string;
   seoDescription?: string;
   category?: { title?: string; slug?: string } | null;
@@ -79,7 +82,14 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   return (
     <>
       <ArticleBack />
-      <div className={cn("art-hero", `art-${article.artVariant || "a"}`, article.artGrid && "art-grid")} />
+      {article.coverImage?.asset ? (
+        <div className="art-hero">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={urlFor(article.coverImage).width(1600).url()} alt={article.coverImage.alt ?? ""} />
+        </div>
+      ) : (
+        <div className={cn("art-hero", `art-${article.artVariant || "a"}`, article.artGrid && "art-grid")} />
+      )}
       <header className="art-head">
         <div className="meta">
           {article.category?.title ? <span>{article.category.title}</span> : null}

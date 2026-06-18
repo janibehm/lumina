@@ -117,7 +117,7 @@ const pricing = pageDoc({
       lead: "Sandbox is free forever. Pay only when real money moves.",
       primaryCta: { label: "Start free", href: "/contact" },
       secondaryCta: { label: "Talk to sales", href: "/contact" },
-      compliance: ["SOC 2 Type II", "PCI-DSS Level 1", "ISO 27001"],
+      compliance: ["Independently audited", "GDPR-ready", "EU data residency"],
     },
   ],
 });
