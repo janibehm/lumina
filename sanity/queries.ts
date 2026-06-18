@@ -138,7 +138,11 @@ export const blocksProjection = groq`
 
     _type == "teamBlock" => {
       eyebrow, heading, lead,
-      members[]{ name, role, initials }
+      members[]{
+        name, role, initials,
+        "imageUrl": image.asset->url,
+        "imageAlt": coalesce(image.alt, image.asset->altText)
+      }
     },
 
     _type == "timelineBlock" => {

@@ -2,7 +2,7 @@ import { cn } from "@/lib/styles";
 import { Reveal } from "../reveal";
 import styles from "./team.module.css";
 
-type Member = { name?: string; role?: string; initials?: string };
+type Member = { name?: string; role?: string; initials?: string; imageUrl?: string; imageAlt?: string };
 
 export type TeamBlockProps = {
   eyebrow?: string;
@@ -47,7 +47,12 @@ export default function TeamBlock({ eyebrow, heading, lead, members = [] }: Team
           {members.map((member, i) => (
             <div key={i} className={styles.member}>
               <div className={cn(styles.ph, i % 2 === 0 ? styles.phA : styles.phB)}>
-                <span>{member.initials || autoInitials(member.name)}</span>
+                {member.imageUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={member.imageUrl} alt={member.imageAlt || member.name || ""} loading="lazy" className={styles.photo} />
+                ) : (
+                  <span>{member.initials || autoInitials(member.name)}</span>
+                )}
               </div>
               <div className={styles.nm}>{member.name}</div>
               <div className={styles.rl}>{member.role}</div>

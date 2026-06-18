@@ -1,5 +1,31 @@
 #!/usr/bin/env node
-import { seed, pageDoc } from "./lib/sanity.mjs";
+import { getClient, imageByFilename, seed, pageDoc } from "./lib/sanity.mjs";
+
+const client = getClient();
+
+// People for the team grid. Each photo references an image asset already in
+// Sanity, looked up by the filename it was uploaded with.
+const teamPeople = [
+  { name: "Eeva Korhonen", role: "CEO, co-founder", initials: "EK", file: "un01.jpg" },
+  { name: "Akseli Virtanen", role: "CTO, co-founder", initials: "AV", file: "un02.jpg" },
+  { name: "Joost de Vries", role: "CPO, co-founder", initials: "JD", file: "un03.jpg" },
+  { name: "Salla Niemi", role: "Markets engineering", initials: "SN", file: "un04.jpg" },
+  { name: "Bram Visser", role: "Events & delivery", initials: "BV", file: "un11.jpg" },
+  { name: "Lena Moreau", role: "Risk & compliance", initials: "LM", file: "un06.jpg" },
+  { name: "Rasmus Østergaard", role: "Ledger core", initials: "RO", file: "un07.jpg" },
+  { name: "Clara Weiss", role: "Design", initials: "CW", file: "un08.jpg" },
+  { name: "Onni Laaksonen", role: "Rails & partners", initials: "OL", file: "un13.jpg" },
+  { name: "Ana Barros", role: "Developer experience", initials: "AB", file: "un10.jpg" },
+];
+
+const teamMembers = await Promise.all(
+  teamPeople.map(async ({ name, role, initials, file }) => ({
+    name,
+    role,
+    initials,
+    image: await imageByFilename(client, file, { alt: `${name}, ${role}` }),
+  })),
+);
 
 const about = pageDoc({
   slug: "about",
@@ -53,18 +79,7 @@ const about = pageDoc({
       _type: "teamBlock",
       heading: "The team.",
       lead: "41 people across Helsinki, Amsterdam, and remote. These are the ones who agreed to be on the website.",
-      members: [
-        { name: "Eeva Korhonen", role: "CEO, co-founder", initials: "EK" },
-        { name: "Akseli Virtanen", role: "CTO, co-founder", initials: "AV" },
-        { name: "Joost de Vries", role: "CPO, co-founder", initials: "JD" },
-        { name: "Salla Niemi", role: "Markets engineering", initials: "SN" },
-        { name: "Deniz Aydın", role: "Events & delivery", initials: "DA" },
-        { name: "Lena Moreau", role: "Risk & compliance", initials: "LM" },
-        { name: "Rasmus Østergaard", role: "Ledger core", initials: "RO" },
-        { name: "Clara Weiss", role: "Design", initials: "CW" },
-        { name: "Marko Tikkanen", role: "Rails & partners", initials: "MT" },
-        { name: "Ana Barros", role: "Developer experience", initials: "AB" },
-      ],
+      members: teamMembers,
     },
 
     // 5 · press

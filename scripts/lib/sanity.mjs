@@ -2,6 +2,8 @@
 //
 // Usage: set NEXT_PUBLIC_SANITY_PROJECT_ID, NEXT_PUBLIC_SANITY_DATASET and
 // SANITY_API_WRITE_TOKEN in .env.local, then `npm run seed`.
+import { readFileSync } from "node:fs";
+import { basename } from "node:path";
 import dotenv from "dotenv";
 import { createClient } from "@sanity/client";
 
@@ -44,6 +46,32 @@ export function withKeys(value) {
     return out;
   }
   return value;
+}
+
+/**
+ * Upload a local file as a Sanity image asset and return an `image` field
+ * object referencing it. Sanity content-addresses assets by hash, so
+ * re-running the seed reuses the same asset instead of creating duplicates.
+ */
+export async function uploadImage(client, filePath, { alt } = {}) {
+  const asset = await client.assets.upload("image", readFileSync(filePath), {
+    filename: basename(filePath),
+  });
+  return { _type: "image", ...(alt ? { alt } : {}), asset: { _type: "reference", _ref: asset._id } };
+}
+
+/**
+ * Build an `image` field object referencing an asset already in Sanity,
+ * looked up by its original filename. Use this when the source files no
+ * longer live in the repo (they were uploaded in an earlier seed run).
+ */
+export async function imageByFilename(client, filename, { alt } = {}) {
+  const assetId = await client.fetch(
+    `*[_type == "sanity.imageAsset" && originalFilename == $filename] | order(_updatedAt desc)[0]._id`,
+    { filename },
+  );
+  if (!assetId) throw new Error(`No uploaded image asset found for "${filename}"`);
+  return { _type: "image", ...(alt ? { alt } : {}), asset: { _type: "reference", _ref: assetId } };
 }
 
 /** Build a page document from a slug, title and ordered blocks. */
