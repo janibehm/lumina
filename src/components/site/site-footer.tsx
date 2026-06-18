@@ -38,15 +38,15 @@ export function SiteFooter() {
           <div className="compliance">
             <span>
               <i />
-              SOC 2
+              Independently audited
             </span>
             <span>
               <i />
-              PCI-DSS L1
+              GDPR-ready
             </span>
             <span>
               <i />
-              ISO 27001
+              EU data residency
             </span>
           </div>
         </div>
