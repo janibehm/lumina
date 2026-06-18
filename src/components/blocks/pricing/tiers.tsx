@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cn } from "@/lib/styles";
-import { Reveal } from "./reveal";
+import { Reveal } from "../reveal";
+import styles from "./tiers.module.css";
 
 type Tier = {
   name?: string;
@@ -26,7 +27,7 @@ export type PricingTiersBlockProps = {
 
 export default function PricingTiersBlock({ eyebrow, heading, lead, variant = "display", tiers = [] }: PricingTiersBlockProps) {
   return (
-    <section className="price-hero section">
+    <section className={styles.priceHero}>
       <div className="container">
         <div className="sec-head">
           {eyebrow ? <span className="eyebrow">{eyebrow}</span> : null}
@@ -41,19 +42,19 @@ export default function PricingTiersBlock({ eyebrow, heading, lead, variant = "d
             </p>
           ) : null}
         </div>
-        <div className="tiers">
+        <div className={styles.tiers}>
           {tiers.map((tier, i) => (
-            <Reveal as="div" key={i} delay={Math.min(i, 4) as 0 | 1 | 2 | 3 | 4} className={cn("tier", tier.featured && "hot")}>
-              <div className="tname">
+            <Reveal as="div" key={i} delay={Math.min(i, 4) as 0 | 1 | 2 | 3 | 4} className={cn(styles.tier, tier.featured && styles.hot)}>
+              <div className={styles.tname}>
                 {tier.name}
                 {tier.badge ? <span className="pill acc">{tier.badge}</span> : null}
               </div>
-              {tier.description ? <p className="tdesc">{tier.description}</p> : null}
-              <div className="trate">
+              {tier.description ? <p className={styles.tdesc}>{tier.description}</p> : null}
+              <div className={styles.trate}>
                 {tier.rate}
                 {tier.rateSuffix ? <small> {tier.rateSuffix}</small> : null}
               </div>
-              {tier.sub ? <div className="tsub">{tier.sub}</div> : null}
+              {tier.sub ? <div className={styles.tsub}>{tier.sub}</div> : null}
               <ul>
                 {(tier.features || []).map((f) => (
                   <li key={f}>{f}</li>

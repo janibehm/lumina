@@ -1,6 +1,7 @@
 import { cn } from "@/lib/styles";
-import { Reveal } from "./reveal";
-import { Heading } from "./_ui";
+import { Reveal } from "../reveal";
+import { Heading } from "../_ui";
+import styles from "./dashboard.module.css";
 
 type Card = { label?: string; value?: string };
 type Row = { id?: string; label?: string; status?: string; statusOk?: boolean; amount?: string };
@@ -43,41 +44,41 @@ export default function DashboardBlock({
           </div>
         )}
         <Reveal className="fade-frame soft">
-          <div className="dash mock" aria-label="Lumina dashboard preview">
-            <div className="dash-side">
-              <div className="dlogo">
+          <div className={cn(styles.dash, "mock")} aria-label="Lumina dashboard preview">
+            <div className={styles.dashSide}>
+              <div className={styles.dlogo}>
                 <i />
                 Lumina
               </div>
               {navItems.map((item, i) => (
-                <span key={item} className={cn(i === 0 && "on")}>
+                <span key={item} className={cn(i === 0 && styles.on)}>
                   {item}
                 </span>
               ))}
             </div>
-            <div className="dash-main">
-              <div className="dash-cards">
+            <div className={styles.dashMain}>
+              <div className={styles.dashCards}>
                 {cards.map((card) => (
-                  <div className="dash-card" key={card.label}>
-                    <div className="k">{card.label}</div>
-                    <div className="v">{card.value}</div>
+                  <div className={styles.dashCard} key={card.label}>
+                    <div className={styles.k}>{card.label}</div>
+                    <div className={styles.v}>{card.value}</div>
                   </div>
                 ))}
               </div>
               {chart.length ? (
-                <div className="dash-chart" aria-hidden="true">
+                <div className={styles.dashChart} aria-hidden="true">
                   {chart.map((h, i) => (
-                    <i key={i} className={cn(i === chart.length - 1 && "acc")} style={{ height: `${h}%` }} />
+                    <i key={i} className={cn(i === chart.length - 1 && styles.acc)} style={{ height: `${h}%` }} />
                   ))}
                 </div>
               ) : null}
-              <table className="dash-table">
+              <table className={styles.dashTable}>
                 <tbody>
                   {rows.map((row) => (
                     <tr key={row.id}>
                       <td>{row.id}</td>
                       <td>{row.label}</td>
-                      <td className={cn(row.statusOk && "ok")}>{row.status}</td>
+                      <td className={cn(row.statusOk && styles.ok)}>{row.status}</td>
                       <td>{row.amount}</td>
                     </tr>
                   ))}

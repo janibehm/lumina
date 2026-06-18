@@ -8,18 +8,30 @@ import { logoMarqueeBlock } from "./blocks/shared/logo-marquee";
 import { stickyStoryBlock } from "./blocks/shared/sticky-story";
 import { stepsBlock } from "./blocks/steps";
 import { cardGridBlock } from "./blocks/shared/card-grid";
-import { statsBlock } from "./blocks/shared/stats";
-import { dashboardBlock } from "./blocks/dashboard";
+import { statsBlock } from "./blocks/home/stats";
+import { dashboardBlock } from "./blocks/home/dashboard";
 import { featureSplitBlock } from "./blocks/shared/feature-split";
 import { productFeatureBlock } from "./blocks/products/product-feature";
+import { devHeroBlock } from "./blocks/developers/dev-hero";
+import { quickstartBlock } from "./blocks/developers/quickstart";
+import { apiReferenceBlock } from "./blocks/developers/api-reference";
+import { webhookFeedBlock } from "./blocks/developers/webhook-feed";
+import { cliBlock } from "./blocks/developers/cli";
+import { changelogTimelineBlock } from "./blocks/developers/changelog-timeline";
+import { customerHeroBlock } from "./blocks/customers/customer-hero";
+import { caseStudyBlock } from "./blocks/customers/case-study";
 import { codeTabsBlock } from "./blocks/code-tabs";
 import { comparisonTableBlock } from "./blocks/shared/comparison-table";
-import { pricingTiersBlock } from "./blocks/pricing-tiers";
-import { pricingCalculatorBlock } from "./blocks/pricing-calculator";
+import { pricingTiersBlock } from "./blocks/pricing/tiers";
+import { pricingCalculatorBlock } from "./blocks/pricing/calculator";
+import { securityBlock } from "./blocks/pricing/security";
 import { accordionBlock } from "./blocks/accordion";
 import { changelogBlock } from "./blocks/changelog";
-import { teamBlock } from "./blocks/team";
-import { timelineBlock } from "./blocks/timeline";
+import { teamBlock } from "./blocks/about/team";
+import { timelineBlock } from "./blocks/about/timeline";
+import { missionBlock } from "./blocks/about/mission";
+import { principlesBlock } from "./blocks/about/principles";
+import { pressBlock } from "./blocks/about/press";
 import { quoteBlock } from "./blocks/shared/quote";
 import { quoteWallBlock } from "./blocks/quote-wall";
 import { richTextBlock } from "./blocks/shared/rich-text";
@@ -57,14 +69,26 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   dashboardBlock,
   featureSplitBlock,
   productFeatureBlock,
+  devHeroBlock,
+  quickstartBlock,
+  apiReferenceBlock,
+  webhookFeedBlock,
+  cliBlock,
+  changelogTimelineBlock,
+  customerHeroBlock,
+  caseStudyBlock,
   codeTabsBlock,
   comparisonTableBlock,
   pricingTiersBlock,
   pricingCalculatorBlock,
+  securityBlock,
   accordionBlock,
   changelogBlock,
   teamBlock,
   timelineBlock,
+  missionBlock,
+  principlesBlock,
+  pressBlock,
   quoteBlock,
   quoteWallBlock,
   richTextBlock,

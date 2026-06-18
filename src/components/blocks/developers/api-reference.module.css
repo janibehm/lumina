@@ -1,0 +1,66 @@
+/* Block-private styling for the endpoint reference list. */
+.endpoint {
+  border-bottom: 1px solid var(--border);
+}
+
+.endpoint summary {
+  list-style: none;
+  cursor: pointer;
+  display: grid;
+  grid-template-columns: 64px 1fr auto;
+  align-items: center;
+  gap: 18px;
+  padding: 15px 4px;
+  transition: background 0.2s ease-out;
+}
+
+.endpoint summary::-webkit-details-marker {
+  display: none;
+}
+
+.endpoint summary:hover {
+  background: rgba(255, 255, 255, 0.02);
+}
+
+.verb {
+  font-family: var(--mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  text-align: center;
+  border-radius: 5px;
+  padding: 3px 0;
+  border: 1px solid var(--border-strong);
+  color: var(--text-2);
+}
+
+.verb.post {
+  color: var(--green);
+  border-color: rgba(76, 175, 141, 0.3);
+}
+
+.verb.get {
+  color: var(--accent-text);
+  border-color: rgba(110, 124, 223, 0.35);
+}
+
+.path {
+  font-family: var(--mono);
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.desc {
+  font-size: 13px;
+  color: var(--text-3);
+  margin-left: 12px;
+}
+
+.body {
+  padding: 4px 4px 22px 86px;
+}
+
+@media (max-width: 640px) {
+  .body {
+    padding-left: 4px;
+  }
+}

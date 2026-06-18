@@ -54,6 +54,10 @@
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    /* Clip any full-bleed/animated element (hero canvas, tesseract,
+       marquee tracks) so a stray horizontal scrollbar never appears and
+       shifts the centered .container — matches noetic. */
+    overflow-x: hidden;
   }
 
   ::selection { background: rgba(110, 124, 223, 0.35); }
@@ -86,10 +90,15 @@
   }
 
   /* ---------- layout ---------- */
-  .container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 24px; }
-  .container.wide { max-width: 1280px; }
-  .container.narrow { max-width: 760px; }
-
+}
+/* Unlayered on purpose: Tailwind ships its own `.container` utility in the
+   `utilities` layer, which beats anything in `components` and would stretch the
+   shell to 80rem/96rem on wide screens. An unlayered rule outranks every layer,
+   so the design's fixed 1120px wins — matching the original reference. */
+.container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 24px; }
+.container.wide { max-width: 1280px; }
+.container.narrow { max-width: 760px; }
+@layer components {
   .section { padding: clamp(72px, 10vw, 136px) 0; }
   .section.tight { padding: clamp(48px, 6vw, 80px) 0; }
   .section + .section { padding-top: 0; }
@@ -215,18 +224,35 @@
   /* ---------- sticky scroll-sync ---------- */
   .sync { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 88px); align-items: start; }
   .sync-steps { display: flex; flex-direction: column; }
-  .sync-step { padding: clamp(80px, 16vh, 150px) 0; opacity: 0.4; transition: opacity 0.4s var(--ease); }
-  .sync-step:first-child { padding-top: clamp(24px, 4vh, 48px); }
-  .sync-step:last-child { padding-bottom: clamp(48px, 8vh, 96px); }
+  .sync-step { padding: clamp(56px, 12vh, 110px) 0; opacity: 0.4; transition: opacity 0.4s var(--ease); }
+  .sync-step:first-child { padding-top: clamp(8px, 2vh, 24px); }
+  /* Tail ≈ half the image height: just enough that the last step reaches
+     viewport centre (aligned with the centred image) right as the sticky
+     releases. Too small and the image bottom-aligns; too large and the last
+     text drifts above centre while the image stays pinned. */
+  .sync-step:last-child { padding-bottom: clamp(160px, 22vh, 240px); }
   .sync-step.active { opacity: 1; }
   .sync-step .stepno { font-family: var(--mono); font-size: 12px; color: var(--text-3); display: block; margin-bottom: 12px; transition: color 0.3s ease-out; }
   .sync-step.active .stepno { color: var(--accent-text); }
   .sync-step h3 { font-size: 22px; letter-spacing: -0.015em; margin-bottom: 10px; }
   .sync-step p { color: var(--text-2); font-size: 15.5px; max-width: 44ch; text-wrap: pretty; }
-  .sync-pin { position: sticky; top: max(100px, calc(50vh - 280px)); }
-  .sync-panels { position: relative; min-height: 480px; }
+  /* Pin the image so its middle rests at viewport centre (the sticky top is
+     50vh minus half the image height) — where steps activate — so the image's
+     middle tracks the active step on every step, first included. Sized to the
+     image (not the viewport) so it never gets pushed down before it sticks. */
+  .sync-pin { position: sticky; top: max(72px, calc(50vh - clamp(180px, 23vh, 260px))); }
+  .sync-panels { position: relative; width: 100%; min-height: clamp(360px, 46vh, 520px); }
   .sync-panel { position: absolute; inset: 0; opacity: 0; transform: translateY(10px); transition: opacity 0.4s var(--ease), transform 0.4s var(--ease); pointer-events: none; }
   .sync-panel.active { opacity: 1; transform: none; pointer-events: auto; }
+  /* `code` variant: panels are content-height code windows (shorter than the
+     box), so centre them vertically to keep them aligned with the active step.
+     Media panels (default) fill the box and are unaffected. */
+  .sync-code .sync-panel { display: flex; flex-direction: column; justify-content: center; }
+  /* Code-only first-step tail. Set to half the panel height (the centred code
+     window's centre offset) minus half the text block, so the first step's
+     text lands level with the centred code panel — not below it. Scoped to
+     `.sync-code`, so the home (media) version is untouched. */
+  .sync-code .sync-step:first-child { padding-top: calc(clamp(180px, 23vh, 260px) - 44px); }
   @media (max-width: 900px) {
     .sync { display: block; }
     .sync-pin { position: static; }
@@ -246,7 +272,7 @@
   .marquee-fade::after { right: 0; background: linear-gradient(to left, var(--bg), transparent); }
 
   /* ---------- cards ---------- */
-  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; transition: border-color 0.2s ease-out, background 0.2s ease-out; }
+  .card { display: flex; flex-direction: column; height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 28px; transition: border-color 0.2s ease-out, background 0.2s ease-out; }
   a.card:hover { border-color: var(--border-strong); background: var(--surface-2); }
   .card h3 { font-size: 17px; letter-spacing: -0.01em; margin-bottom: 8px; }
   .card p { font-size: 14px; color: var(--text-2); text-wrap: pretty; }
@@ -351,7 +377,7 @@
   .status-line { display: inline-flex; align-items: center; gap: 9px; font-family: var(--mono); font-size: 12.5px; color: var(--text-3); }
   .status-line .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 0 3px rgba(76, 175, 141, 0.15); }
 
-  /* ---------- mock UI primitives ---------- */
+  /* ---------- mock UI primitives (shared: dashboard + product feature) ---------- */
   .mock { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
   .mock-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 12px 18px; border-bottom: 1px solid var(--border); font-size: 12.5px; color: var(--text-3); font-family: var(--mono); }
   .skel { background: rgba(255, 255, 255, 0.07); border-radius: 4px; height: 8px; }
@@ -394,69 +420,21 @@
    Block-specific styles (ported from per-page <style> blocks)
    ============================================================ */
 @layer components {
-  /* hero (ticker variant) */
-  .hero { position: relative; min-height: calc(92vh - 60px); display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
-  .hero-canvas { position: absolute; inset: 0; z-index: 0; }
-  .hero-canvas::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background:
-      radial-gradient(90% 75% at 50% 42%, transparent 30%, rgba(10,11,12,0.55) 75%, var(--bg) 100%),
-      linear-gradient(to bottom, rgba(10,11,12,0.7), transparent 30%, transparent 62%, var(--bg) 100%);
-  }
-  .hero-inner { position: relative; z-index: 1; text-align: center; padding-top: 48px; padding-bottom: 96px; }
-  .hero-inner h1 { max-width: 15ch; margin: 0 auto; }
-  .hero-inner .lead { margin: 24px auto 36px; max-width: 52ch; }
+  /* hero ticker variant → blocks/shared/hero.module.css.
+     .hero-actions / .hero-plain stay global (shared by the plain variant). */
   .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
   .hero-plain { text-align: left; }
   .hero-plain.center { text-align: center; }
   .hero-plain.center .lead { margin-left: auto; margin-right: auto; }
   .hero-plain.center .hero-actions { justify-content: center; }
 
-  .ticker { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1; border-top: 1px solid var(--border); padding: 14px 0; }
-  .ticker .marquee-track { gap: 48px; --speed: 52s; }
-  .ticker .txn { display: inline-flex; gap: 14px; font-family: var(--mono); font-size: 12.5px; color: var(--text-3); white-space: nowrap; }
-  .ticker .txn .amt { color: var(--text-2); }
-  .ticker .txn .ok { color: var(--green); }
-
   /* methods strip */
   .methods { padding: 40px 0; border-bottom: 1px solid var(--border); }
   .methods .wordmark { font-size: 15px; font-weight: 600; letter-spacing: 0.04em; color: var(--text-3); white-space: nowrap; transition: color 0.2s ease-out; }
   .methods .wordmark:hover { color: var(--text-2); }
 
-  /* numbers / stats */
-  .numbers { display: grid; grid-template-columns: repeat(3, 1fr); }
-  .numbers > div { padding: 8px 40px; border-left: 1px solid var(--border); }
-  .numbers > div:first-child { border-left: 0; padding-left: 0; }
-  .numbers .fig { font-family: var(--mono); font-size: clamp(36px, 4.4vw, 56px); letter-spacing: -0.04em; line-height: 1.1; }
-  .numbers .fig sub { font-size: 0.42em; color: var(--text-3); vertical-align: baseline; }
-  .numbers .lbl { margin-top: 10px; font-size: 13.5px; color: var(--text-3); }
-  @media (max-width: 760px) {
-    .numbers { grid-template-columns: 1fr; gap: 32px; }
-    .numbers > div { border-left: 0; padding: 0; }
-  }
-
-  /* dashboard mock */
-  .dash { display: grid; grid-template-columns: 180px 1fr; min-height: 480px; font-size: 13px; }
-  .dash-side { border-right: 1px solid var(--border); padding: 18px 12px; display: flex; flex-direction: column; gap: 2px; }
-  .dash-side .dlogo { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 13.5px; padding: 6px 10px 18px; }
-  .dash-side .dlogo i { width: 10px; height: 10px; background: var(--text); transform: rotate(45deg); border-radius: 2px; font-style: normal; }
-  .dash-side a, .dash-side span { padding: 7px 10px; border-radius: 6px; color: var(--text-3); transition: color 0.2s ease-out, background 0.2s ease-out; }
-  .dash-side .on { color: var(--text); background: rgba(255,255,255,0.05); }
-  .dash-side a:hover { color: var(--text-2); }
-  .dash-main { padding: 24px 28px; display: flex; flex-direction: column; gap: 24px; }
-  .dash-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
-  .dash-card { background: var(--bg); border: 1px solid var(--border); border-radius: 9px; padding: 14px 16px; }
-  .dash-card .k { font-size: 11.5px; color: var(--text-3); margin-bottom: 6px; }
-  .dash-card .v { font-family: var(--mono); font-size: 17px; letter-spacing: -0.02em; }
-  .dash-chart { display: flex; align-items: flex-end; gap: 5px; height: 120px; border-bottom: 1px solid var(--border); padding-bottom: 1px; }
-  .dash-chart i { flex: 1; background: rgba(255,255,255,0.10); border-radius: 2px 2px 0 0; font-style: normal; transition: background 0.2s ease-out; }
-  .dash-chart i:hover { background: rgba(255,255,255,0.2); }
-  .dash-chart i.acc { background: rgba(110,124,223,0.55); }
-  .dash-table { width: 100%; border-collapse: collapse; font-family: var(--mono); font-size: 12px; color: var(--text-2); }
-  .dash-table td { padding: 9px 4px; border-top: 1px solid var(--border); white-space: nowrap; }
-  .dash-table td:last-child { text-align: right; }
-  .dash-table .ok { color: var(--green); }
-  @media (max-width: 760px) { .dash { grid-template-columns: 1fr; } .dash-side { display: none; } .dash-cards { grid-template-columns: 1fr; } }
+  /* stats strip  → blocks/home/stats.module.css
+     dashboard mock → blocks/home/dashboard.module.css */
 
   /* developer teaser */
   .devgrid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 5vw, 72px); align-items: center; }
@@ -469,24 +447,8 @@
    Blog & article styles (ported from blog.css)
    ============================================================ */
 @layer components {
-  .blog-hero { padding: clamp(64px, 8vw, 96px) 0 clamp(36px, 4vw, 48px); }
-
-  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 40px; }
-  .filter-row button { border: 1px solid var(--border); border-radius: 99px; color: var(--text-3); font-size: 13px; padding: 7px 16px; cursor: pointer; transition: color 0.2s ease-out, border-color 0.2s ease-out, background 0.2s ease-out; }
-  .filter-row button:hover { color: var(--text); border-color: var(--border-strong); }
-  .filter-row button.active { color: var(--text); background: var(--surface-2); border-color: var(--border-strong); }
-
-  .featured { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: clamp(28px, 4vw, 56px); align-items: center; margin-bottom: clamp(48px, 6vw, 72px); }
-  @media (max-width: 860px) { .featured { grid-template-columns: 1fr; } }
-  .featured .post-art { aspect-ratio: 16 / 9; margin-bottom: 0; }
-  .featured h2 { font-size: clamp(24px, 2.8vw, 34px); letter-spacing: -0.025em; line-height: 1.2; margin: 10px 0 12px; transition: color 0.2s ease-out; }
-  .featured:hover h2 { color: var(--accent-text); }
-  .featured .meta { display: flex; gap: 10px; font-family: var(--mono); font-size: 12.5px; color: var(--text-3); }
-  .featured p { color: var(--text-2); font-size: 15.5px; text-wrap: pretty; }
-
-  .post-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px 16px; }
-  @media (max-width: 980px) { .post-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 600px) { .post-grid { grid-template-columns: 1fr; } }
+  /* blog index (.blog-hero / .filter-row / .featured / .post-grid)
+     → blocks/blog/blog-index.module.css */
 
   /* article */
   .art-hero { position: relative; height: clamp(260px, 38vw, 460px); overflow: hidden; }
@@ -517,48 +479,14 @@
    More block styles (pricing, contact, products, about, dev)
    ============================================================ */
 @layer components {
-  /* pricing tiers */
-  .price-hero { padding: clamp(72px, 9vw, 110px) 0 clamp(40px, 5vw, 56px); }
-  .tiers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
-  @media (max-width: 900px) { .tiers { grid-template-columns: 1fr; } }
-  .tier { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 32px 28px; display: flex; flex-direction: column; transition: border-color 0.2s ease-out; }
-  .tier:hover { border-color: var(--border-strong); }
-  .tier.hot { border-color: rgba(110, 124, 223, 0.45); }
-  .tier .tname { font-size: 16px; font-weight: 600; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-  .tier .tdesc { font-size: 13.5px; color: var(--text-3); margin-top: 6px; min-height: 42px; }
-  .tier .trate { font-family: var(--mono); font-size: 30px; letter-spacing: -0.03em; margin: 22px 0 2px; }
-  .tier .trate small { font-size: 13px; color: var(--text-3); letter-spacing: 0; }
-  .tier .tsub { font-family: var(--mono); font-size: 12px; color: var(--text-3); margin-bottom: 24px; }
-  .tier ul { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; color: var(--text-2); margin-bottom: 28px; }
-  .tier ul li::before { content: "—"; color: var(--text-3); margin-right: 10px; }
-  .tier .btn { margin-top: auto; }
+  /* pricing tiers → blocks/pricing/tiers.module.css
+     calculator    → blocks/pricing/calculator.module.css
+     security      → blocks/pricing/security.module.css */
 
-  /* calculator */
-  .calc { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: clamp(28px, 4vw, 48px); display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 64px); align-items: center; }
-  @media (max-width: 860px) { .calc { grid-template-columns: 1fr; } }
-  .calc .vol { font-family: var(--mono); font-size: clamp(30px, 3.4vw, 42px); letter-spacing: -0.03em; margin: 18px 0 22px; }
-  .calc .vol small { font-size: 14px; color: var(--text-3); letter-spacing: 0; }
-  .calc-out { border-left: 1px solid var(--border); padding-left: clamp(32px, 5vw, 64px); display: flex; flex-direction: column; gap: 22px; }
-  @media (max-width: 860px) { .calc-out { border-left: 0; padding-left: 0; border-top: 1px solid var(--border); padding-top: 28px; } }
-  .calc-out .row { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
-  .calc-out .k { font-size: 13.5px; color: var(--text-3); }
-  .calc-out .v { font-family: var(--mono); font-size: 17px; }
-  .calc-out .total .v { font-size: clamp(28px, 3vw, 38px); letter-spacing: -0.03em; color: var(--accent-text); }
-  .calc-out .total .k { color: var(--text-2); }
-  .calc .plan-pill { font-family: var(--mono); font-size: 11.5px; color: var(--accent-text); border: 1px solid rgba(110,124,223,0.35); border-radius: 99px; padding: 3px 10px; }
-
+  /* rate card — shared comparison table, `rates` variant */
   .rates td:nth-child(2), .rates td:nth-child(3), .rates th:nth-child(2), .rates th:nth-child(3) { text-align: right; }
 
-  /* security badges / sec-block */
-  .sec-block { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(32px, 5vw, 72px); }
-  @media (max-width: 860px) { .sec-block { grid-template-columns: 1fr; } }
-  .badges { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 24px; }
-  .badge { border: 1px solid var(--border-strong); border-radius: 9px; padding: 14px 20px; text-align: center; }
-  .badge b { display: block; font-family: var(--mono); font-size: 13px; font-weight: 500; }
-  .badge span { font-size: 11px; color: var(--text-3); }
-
-  /* products */
-  .prod-kicker { font-family: var(--mono); font-size: 12.5px; color: var(--accent-text); display: block; margin-bottom: 14px; }
+  /* comparison matrix variant (shared comparison-table block) */
   .matrix td { text-align: center; font-family: var(--mono); font-size: 13px; }
   .matrix td:first-child { text-align: left; font-family: var(--sans); }
   .matrix th:not(:first-child) { text-align: center; }
@@ -569,7 +497,11 @@
   .integrations span:hover { color: var(--text-2); border-color: var(--border-strong); }
 
   /* contact */
-  .contact-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(40px, 6vw, 88px); align-items: start; padding: clamp(64px, 8vw, 104px) 0; }
+  /* Vertical padding lives on the section, not here: `.contact-grid` shares its
+     element with `.container`, whose (unlayered) `padding: 0 24px` would
+     otherwise override a `padding` shorthand set in this layer and zero it out. */
+  .contact-section { padding: clamp(64px, 8vw, 104px) 0; }
+  .contact-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(40px, 6vw, 88px); align-items: start; }
   @media (max-width: 900px) { .contact-grid { grid-template-columns: 1fr; } }
   .cform { display: flex; flex-direction: column; gap: 20px; }
   .cform .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -597,21 +529,9 @@
   .step-item h3 { font-size: 16px; letter-spacing: -0.01em; margin-bottom: 6px; }
   .step-item p { font-size: 14px; color: var(--text-2); }
 
-  /* team */
-  .team-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
-  @media (max-width: 900px) { .team-grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (max-width: 520px) { .team-grid { grid-template-columns: 1fr 1fr; } }
-  .member .avatar { aspect-ratio: 1; border-radius: 12px; margin-bottom: 14px; }
-  .member .mname { font-size: 15px; font-weight: 600; letter-spacing: -0.01em; }
-  .member .mrole { font-size: 13px; color: var(--text-3); margin-top: 2px; }
-
-  /* timeline */
-  .timeline { display: flex; flex-direction: column; }
-  .tl-entry { display: grid; grid-template-columns: 120px 1fr; gap: 28px; padding: 26px 0; border-top: 1px solid var(--border); }
-  @media (max-width: 600px) { .tl-entry { grid-template-columns: 1fr; gap: 8px; } }
-  .tl-entry .marker { font-family: var(--mono); font-size: 14px; color: var(--accent-text); }
-  .tl-entry h3 { font-size: 17px; letter-spacing: -0.01em; margin-bottom: 6px; }
-  .tl-entry p { font-size: 14.5px; color: var(--text-2); max-width: 60ch; }
+  /* about team   → blocks/about/team.module.css
+     about timeline → blocks/about/timeline.module.css
+     mission / principles / press → blocks/about/*.module.css */
 
   /* changelog */
   .cl-entry { display: grid; grid-template-columns: 160px 1fr; gap: 28px; padding: 28px 0; border-top: 1px solid var(--border); }
@@ -635,71 +555,89 @@
   }
 }
 
-/* hero — tesseract variant (text over a full-bleed cube background) */
+/* hero tesseract variant → blocks/shared/hero.module.css */
+
+/* Products feature mocks (.prod / .phone / .fx-conv / .bal-card …)
+   now live in blocks/products/product-feature.module.css */
+
+/* Article — "More reading" link at the end of the body. */
 @layer components {
-  .hero-tess { position: relative; overflow: hidden; }
-  .hero-tess-bg { position: absolute; inset: 0; z-index: 0; opacity: 0.75; }
-  /* Fade the cube behind the (left-aligned) copy so text stays legible,
-     leaving it strongest on the right and softening into the page edges. */
-  .hero-tess-bg::after {
-    content: ""; position: absolute; inset: 0; pointer-events: none;
-    background:
-      linear-gradient(to right, var(--bg) 0%, rgba(10, 11, 12, 0.62) 32%, transparent 78%),
-      linear-gradient(to bottom, transparent 55%, var(--bg) 100%);
+  /* Width + gutter mirror `.art-layout`/`.prose` (680px column, 24px gutter)
+     so the link's left edge lines up with the article text at any viewport. */
+  .art-more {
+    max-width: calc(680px + 48px);
+    margin: clamp(40px, 5vw, 64px) auto 0;
+    padding: clamp(28px, 4vw, 40px) 24px 0;
+    border-top: 1px solid var(--border);
   }
-  /* Use the standard container gutter so the heading's left edge lines
-     up exactly with the Payments block (and every other section) below. */
-  .hero-tess .container { position: relative; z-index: 1; }
-  .hero-tess-head { max-width: 720px; margin-bottom: 0; }
-  /* push the cube toward the right of the section */
-  .tesseract-field { position: relative; width: 100%; height: 100%; transform: translateX(28%); }
-  @media (max-width: 760px) {
-    .hero-tess-bg { opacity: 0.5; }
-    .tesseract-field { transform: translateX(12%); }
+  .art-more .link-arrow { font-size: 15.5px; }
+
+  /* Latest articles — titles only, divided by lines, aligned with body text. */
+  .art-latest {
+    max-width: calc(680px + 48px);
+    margin: clamp(48px, 6vw, 72px) auto 0;
+    padding: 0 24px;
   }
+  .art-latest-head {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    color: var(--text-3);
+    margin-bottom: 4px;
+  }
+  .art-latest ul {
+    list-style: none;
+    border-top: 1px solid var(--border);
+  }
+  .art-latest li {
+    border-bottom: 1px solid var(--border);
+  }
+  .art-latest a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 18px 2px;
+    font-size: clamp(18px, 2.2vw, 23px);
+    letter-spacing: -0.02em;
+    color: var(--text);
+    transition: color 0.2s ease-out;
+  }
+  .art-latest a:hover { color: var(--accent-text); }
+  .art-latest-arrow { color: var(--text-3); transition: color 0.2s ease-out, transform 0.2s ease-out; }
+  .art-latest a:hover .art-latest-arrow { color: var(--accent-text); transform: translateX(3px); }
 }
 
-/* ============================================================
-   Products page — bespoke feature mocks (match lumina-claude)
-   ============================================================ */
+/* Article — fixed, subtle "Back" pill (desktop only). */
 @layer components {
-  .prod { border-top: 1px solid var(--border); padding: clamp(64px, 8vw, 112px) 0; }
-  .prod-grid { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: clamp(32px, 5vw, 64px); align-items: start; margin-top: 48px; }
-  @media (max-width: 900px) { .prod-grid { grid-template-columns: 1fr; } }
-  .methods-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px; }
-
-  /* phone checkout mock */
-  .phone-wrap { display: flex; justify-content: center; }
-  .phone { width: 290px; background: var(--bg-deep); border: 1px solid var(--border-strong); border-radius: 34px; padding: 14px; }
-  .phone-screen { background: var(--surface); border-radius: 22px; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px; font-size: 13px; }
-  .phone .merchant { display: flex; justify-content: space-between; align-items: baseline; color: var(--text-2); }
-  .phone .amount { font-family: var(--mono); font-size: 26px; letter-spacing: -0.02em; color: var(--text); }
-  .phone .paybtn { background: var(--text); color: var(--bg); border: 0; border-radius: 9px; height: 44px; font-size: 14px; font-weight: 600; cursor: pointer; transition: background 0.2s ease-out; }
-  .phone .paybtn:hover { background: #cfd0d4; }
-  .phone .divider { display: flex; align-items: center; gap: 10px; color: var(--text-3); font-size: 11px; }
-  .phone .divider::before, .phone .divider::after { content: ""; flex: 1; height: 1px; background: var(--border); }
-  .phone .pfield { background: var(--bg); border: 1px solid var(--border-strong); border-radius: 8px; padding: 11px 12px; color: var(--text-3); font-family: var(--mono); font-size: 12px; }
-  .phone .prow { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .phone .paybtn.alt { background: transparent; border: 1px solid var(--border-strong); color: var(--text); }
-  .phone .secure { text-align: center; font-size: 10.5px; color: var(--text-3); }
-
-  /* payout batch table mock */
-  .payout-mock td:nth-child(3) { text-align: right; }
-
-  /* fx converter */
-  .fx-conv { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 28px; display: flex; flex-direction: column; gap: 18px; }
-  .fx-row { display: grid; grid-template-columns: 1fr 110px; gap: 10px; }
-  .fx-row input, .fx-row select { background: var(--bg); border: 1px solid var(--border-strong); border-radius: 9px; color: var(--text); font-family: var(--mono); font-size: 16px; padding: 12px 14px; outline: none; width: 100%; transition: border-color 0.2s ease-out; }
-  .fx-row input:focus, .fx-row select:focus { border-color: var(--accent); }
-  .fx-mid { display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 12px; color: var(--text-3); }
-  .fx-mid .line { flex: 1; height: 1px; background: var(--border); }
-  .fx-out { font-family: var(--mono); font-size: 28px; letter-spacing: -0.02em; }
-  .fx-out small { font-size: 13px; color: var(--text-3); letter-spacing: 0; }
-
-  /* accounts — balance cards */
-  .bal-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 16px; }
-  @media (max-width: 700px) { .bal-cards { grid-template-columns: 1fr; } }
-  .bal-card { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 18px; }
-  .bal-card .cur { font-family: var(--mono); font-size: 11.5px; color: var(--text-3); margin-bottom: 8px; display: flex; justify-content: space-between; gap: 12px; }
-  .bal-card .amt { font-family: var(--mono); font-size: 21px; letter-spacing: -0.02em; }
+  .art-back-bar {
+    position: fixed;
+    top: calc(60px + 16px);
+    left: clamp(16px, 4vw, 40px);
+    z-index: 90;
+  }
+  .art-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px 0 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: rgba(10, 11, 12, 0.72);
+    -webkit-backdrop-filter: blur(14px) saturate(160%);
+    backdrop-filter: blur(14px) saturate(160%);
+    color: var(--text-2);
+    font-size: 13.5px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: color 0.2s ease-out, border-color 0.2s ease-out, background 0.2s ease-out;
+  }
+  .art-back:hover { color: var(--text); border-color: rgba(255, 255, 255, 0.28); background: rgba(10, 11, 12, 0.85); }
+  .art-back span { font-size: 15px; transition: transform 0.2s ease-out; }
+  .art-back:hover span { transform: translateX(-3px); }
+  /* Hidden entirely on mobile. */
+  @media (max-width: 600px) {
+    .art-back-bar { display: none; }
+  }
 }

@@ -5,18 +5,30 @@ import LogoMarqueeBlock from "./shared/logo-marquee";
 import StickyStoryBlock from "./shared/sticky-story";
 import StepsBlock from "./steps";
 import CardGridBlock from "./shared/card-grid";
-import StatsBlock from "./shared/stats";
-import DashboardBlock from "./dashboard";
+import StatsBlock from "./home/stats";
+import DashboardBlock from "./home/dashboard";
 import FeatureSplitBlock from "./shared/feature-split";
 import ProductFeatureBlock from "./products/product-feature";
+import DevHeroBlock from "./developers/dev-hero";
+import QuickstartBlock from "./developers/quickstart";
+import ApiReferenceBlock from "./developers/api-reference";
+import WebhookFeedBlock from "./developers/webhook-feed";
+import CliBlock from "./developers/cli";
+import ChangelogTimelineBlock from "./developers/changelog-timeline";
+import CustomerHeroBlock from "./customers/customer-hero";
+import CaseStudyBlock from "./customers/case-study";
 import CodeTabsBlock from "./code-tabs";
 import ComparisonTableBlock from "./shared/comparison-table";
-import PricingTiersBlock from "./pricing-tiers";
-import PricingCalculatorBlock from "./pricing-calculator";
+import PricingTiersBlock from "./pricing/tiers";
+import PricingCalculatorBlock from "./pricing/calculator";
+import SecurityBlock from "./pricing/security";
 import AccordionBlock from "./accordion";
 import ChangelogBlock from "./changelog";
-import TeamBlock from "./team";
-import TimelineBlock from "./timeline";
+import TeamBlock from "./about/team";
+import TimelineBlock from "./about/timeline";
+import MissionBlock from "./about/mission";
+import PrinciplesBlock from "./about/principles";
+import PressBlock from "./about/press";
 import QuoteBlock from "./shared/quote";
 import QuoteWallBlock from "./quote-wall";
 import RichTextBlock from "./shared/rich-text";
@@ -43,14 +55,26 @@ const REGISTRY: Record<string, ComponentType<any>> = {
   dashboardBlock: DashboardBlock,
   featureSplitBlock: FeatureSplitBlock,
   productFeatureBlock: ProductFeatureBlock,
+  devHeroBlock: DevHeroBlock,
+  quickstartBlock: QuickstartBlock,
+  apiReferenceBlock: ApiReferenceBlock,
+  webhookFeedBlock: WebhookFeedBlock,
+  cliBlock: CliBlock,
+  changelogTimelineBlock: ChangelogTimelineBlock,
+  customerHeroBlock: CustomerHeroBlock,
+  caseStudyBlock: CaseStudyBlock,
   codeTabsBlock: CodeTabsBlock,
   comparisonTableBlock: ComparisonTableBlock,
   pricingTiersBlock: PricingTiersBlock,
   pricingCalculatorBlock: PricingCalculatorBlock,
+  securityBlock: SecurityBlock,
   accordionBlock: AccordionBlock,
   changelogBlock: ChangelogBlock,
   teamBlock: TeamBlock,
   timelineBlock: TimelineBlock,
+  missionBlock: MissionBlock,
+  principlesBlock: PrinciplesBlock,
+  pressBlock: PressBlock,
   quoteBlock: QuoteBlock,
   quoteWallBlock: QuoteWallBlock,
   richTextBlock: RichTextBlock,

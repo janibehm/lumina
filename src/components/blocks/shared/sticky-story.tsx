@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { cn } from "@/lib/styles";
 import { Reveal } from "../reveal";
-import { Heading, CodeWindow, type BadgeTone } from "../_ui";
+import { Heading, type BadgeTone } from "../_ui";
+import { TypedCode } from "./typed-code";
 
 type Step = {
   stepno?: string;
@@ -25,14 +26,57 @@ export type StickyStoryBlockProps = {
   heading?: string;
   headingLevel?: string;
   lead?: string;
+  /**
+   * Panel content kind. `"media"` (default) fills the panel box with an image
+   * or video — naturally centred. `"code"` renders content-height code
+   * windows, which are shorter than the box, so the `sync-code` modifier
+   * centres them vertically to stay aligned with the active step. Defaults to
+   * `"media"`, so existing (image) usages render identically.
+   */
+  variant?: "media" | "code";
   steps?: Step[];
 };
 
-export default function StickyStoryBlock({ eyebrow, heading, headingLevel, lead, steps = [] }: StickyStoryBlockProps) {
+export default function StickyStoryBlock({
+  eyebrow,
+  heading,
+  headingLevel,
+  lead,
+  variant = "media",
+  steps = [],
+}: StickyStoryBlockProps) {
   const [active, setActive] = useState(0);
   const stepRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const textRefs = useRef<Array<HTMLDivElement | null>>([]);
 
   useEffect(() => {
+    // Code variant: the panel is a short, centred code window, so pick the
+    // step whose *text* sits nearest the viewport centre (where the panel is).
+    // Measuring the text — not the padded box — keeps the first step from
+    // going active long before its text reaches centre, while its large top
+    // tail still keeps the sticky engaged so the panel is centred when it does.
+    if (variant === "code") {
+      const onScroll = () => {
+        const mid = window.innerHeight / 2;
+        let best = 0;
+        let bestDist = Infinity;
+        textRefs.current.forEach((node, i) => {
+          if (!node) return;
+          const rect = node.getBoundingClientRect();
+          const dist = Math.abs((rect.top + rect.bottom) / 2 - mid);
+          if (dist < bestDist) {
+            bestDist = dist;
+            best = i;
+          }
+        });
+        setActive(best);
+      };
+      window.addEventListener("scroll", onScroll, { passive: true });
+      onScroll();
+      return () => window.removeEventListener("scroll", onScroll);
+    }
+
+    // Media variant (home): single centre line over the (image-filled) boxes.
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
@@ -42,11 +86,11 @@ export default function StickyStoryBlock({ eyebrow, heading, headingLevel, lead,
           }
         });
       },
-      { rootMargin: "-45% 0px -45% 0px", threshold: 0 },
+      { rootMargin: "-50% 0px -50% 0px", threshold: 0 },
     );
     stepRefs.current.forEach((node) => node && observer.observe(node));
     return () => observer.disconnect();
-  }, [steps.length]);
+  }, [steps.length, variant]);
 
   if (!steps.length) return null;
 
@@ -66,7 +110,7 @@ export default function StickyStoryBlock({ eyebrow, heading, headingLevel, lead,
             {lead ? <p className="lead">{lead}</p> : null}
           </div>
         )}
-        <div className="sync">
+        <div className={cn("sync", variant === "code" && "sync-code")}>
           <div className="sync-steps">
             {steps.map((step, i) => (
               <div
@@ -77,9 +121,16 @@ export default function StickyStoryBlock({ eyebrow, heading, headingLevel, lead,
                 }}
                 className={cn("sync-step", active === i && "active")}
               >
-                <span className="stepno">{step.stepno}</span>
-                <h3>{step.title}</h3>
-                <p>{step.body}</p>
+                <div
+                  className="sync-step-text"
+                  ref={(node) => {
+                    textRefs.current[i] = node;
+                  }}
+                >
+                  <span className="stepno">{step.stepno}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </div>
               </div>
             ))}
           </div>
@@ -108,7 +159,13 @@ export default function StickyStoryBlock({ eyebrow, heading, headingLevel, lead,
                         <img src={imageSrc} alt={imageAlt} loading="lazy" />
                       </div>
                     ) : (
-                      <CodeWindow filename={step.filename} badge={step.badge} badgeTone={step.badgeTone} code={step.code} />
+                      <TypedCode
+                        filename={step.filename}
+                        badge={step.badge}
+                        badgeTone={step.badgeTone}
+                        code={step.code}
+                        active={active === i}
+                      />
                     )}
                   </div>
                 );

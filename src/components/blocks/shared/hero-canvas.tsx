@@ -10,7 +10,7 @@ import * as THREE from "three";
  * parallax, paused when offscreen/hidden, and a static frame under
  * `prefers-reduced-motion`.
  */
-export function HeroCanvas() {
+export function HeroCanvas({ className = "" }: { className?: string }) {
   const hostRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -174,5 +174,5 @@ export function HeroCanvas() {
     };
   }, []);
 
-  return <div ref={hostRef} className="hero-canvas" aria-hidden="true" />;
+  return <div ref={hostRef} className={className} aria-hidden="true" />;
 }

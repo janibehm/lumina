@@ -1,0 +1,17 @@
+/* Block-private styling for the customers hero. Shared primitives
+   (.container, .t-display, .lead) live in globals.css. */
+.custHero {
+  padding: clamp(72px, 9vw, 120px) 0 clamp(48px, 6vw, 72px);
+}
+
+.agg {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--text-3);
+  margin-top: 28px;
+}
+
+.agg b {
+  color: var(--accent-text);
+  font-weight: 500;
+}

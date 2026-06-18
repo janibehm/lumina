@@ -46,3 +46,6 @@ styled-system-studio
 
 # media
 /PHOTOS_AND_VIDEOS
+# editor
+*.code-workspace
+.vscode/

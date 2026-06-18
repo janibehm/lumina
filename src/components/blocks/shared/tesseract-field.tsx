@@ -199,9 +199,5 @@ export function TesseractField({ className = "" }: { className?: string }) {
     };
   }, []);
 
-  return <div ref={containerRef} className={cn("tesseract-field", className)} aria-hidden="true" />;
-}
-
-function cn(...values: Array<string | false | null | undefined>) {
-  return values.filter(Boolean).join(" ");
+  return <div ref={containerRef} className={className} aria-hidden="true" />;
 }

@@ -16,7 +16,10 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
   return (
     <>
       <SiteNav key={pathname ?? "/"} />
-      {children}
+      {/* `main` carries the fixed-nav offset (`main { padding-top: 60px }`).
+          Centralised here so every page gets it once — pages render their
+          blocks directly, never their own <main>. */}
+      <main>{children}</main>
       <SiteFooter />
     </>
   );

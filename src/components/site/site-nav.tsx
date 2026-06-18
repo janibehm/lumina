@@ -49,9 +49,6 @@ export function SiteNav() {
             ))}
           </nav>
           <div className="nav-cta">
-            <Link className="signin" href="/contact">
-              Sign in
-            </Link>
             <Link className="btn btn-primary btn-sm" href="/contact">
               Get started
             </Link>

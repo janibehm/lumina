@@ -1,0 +1,44 @@
+/* Block-private styling for the mission statement. */
+.mission {
+  padding: clamp(80px, 10vw, 140px) 0 clamp(56px, 7vw, 88px);
+}
+
+.line {
+  font-size: clamp(21px, 2.4vw, 30px);
+  letter-spacing: -0.02em;
+  line-height: 1.45;
+  max-width: 30ch;
+  text-wrap: pretty;
+}
+
+.line + .line {
+  margin-top: 1.2em;
+}
+
+.dim {
+  color: var(--text-3);
+}
+
+/* White words fill from grey to white on load, word by word (staggered via
+   per-word inline animation-delay). `both` keeps each word grey until its
+   delay, then fills it in. The `.dim` runs above are untouched (stay grey). */
+@keyframes missionFill {
+  from {
+    color: var(--text-3);
+  }
+  to {
+    color: var(--text);
+  }
+}
+
+.word {
+  color: var(--text);
+  animation: missionFill 0.5s var(--ease) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .word {
+    animation: none;
+    color: var(--text);
+  }
+}

@@ -1,5 +1,5 @@
 import { defineField, defineType } from "sanity";
-import { blockNameField } from "./_block-name";
+import { blockNameField } from "../_block-name";
 
 /** Pricing tiers — a row of plan cards. */
 export const pricingTiersBlock = defineType({

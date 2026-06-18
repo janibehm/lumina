@@ -1,31 +1,42 @@
 #!/usr/bin/env node
 import { seed, pageDoc } from "./lib/sanity.mjs";
 
-const variants = ["a", "b", "c", "d", "e", "f"];
-
 const about = pageDoc({
   slug: "about",
   title: "About",
   seoDescription: "We build the version where money moves like data — observable, instant, and exactly where the ledger says it is.",
   blocks: [
+    // 1 · mission
     {
-      _type: "heroBlock",
-      variant: "plain",
-      align: "left",
-      eyebrow: "About",
-      heading: "Money still moves like it’s 1973.",
-      lead: "Files, batches, cut-off times, and a quiet industry consensus that two business days is a law of nature. We build the version where money moves like data — observable, instant, and exactly where the ledger says it is.",
-    },
-    {
-      _type: "cardGridBlock",
-      heading: "What we believe.",
-      columns: 3,
-      cards: [
-        { badge: "01", title: "Boring is a feature.", body: "Payment infrastructure should be the least interesting part of your week. We optimize for the absence of surprises, then for everything else." },
-        { badge: "02", title: "Publish the number.", body: "Rates, margins, uptime, criteria. If we can’t put a number on a public page, we treat that as a bug in the product, not in the marketing." },
-        { badge: "03", title: "The ledger is the truth.", body: "Every product is a view over one double-entry ledger. If the books and the money can disagree, the design is wrong." },
+      _type: "missionBlock",
+      paragraphs: [
+        {
+          parts: [
+            { text: "Money still moves like it’s 1973. Files, batches, cut-off times, and a quiet industry consensus that " },
+            { text: "two business days", dim: true },
+            { text: " is a law of nature." },
+          ],
+        },
+        {
+          parts: [
+            { text: "We build the version where money moves like data — " },
+            { text: "observable, instant, and exactly where the ledger says it is.", dim: true },
+          ],
+        },
       ],
     },
+
+    // 2 · principles
+    {
+      _type: "principlesBlock",
+      items: [
+        { no: "01", title: "Boring is a feature.", body: "Payment infrastructure should be the least interesting part of your week. We optimize for the absence of surprises, then for everything else." },
+        { no: "02", title: "Publish the number.", body: "Rates, margins, uptime, criteria. If we can’t put a number on a public page, we treat that as a bug in the product, not in the marketing." },
+        { no: "03", title: "The ledger is the truth.", body: "Every product is a view over one double-entry ledger. If the books and the money can disagree, the design is wrong." },
+      ],
+    },
+
+    // 3 · timeline
     {
       _type: "timelineBlock",
       heading: "Four milestones.",
@@ -36,31 +47,36 @@ const about = pageDoc({
         { marker: "2026", title: "EMI license, 135 currencies", body: "Licensed as an e-money institution in the EEA. Customer funds safeguarded at central-bank-eligible institutions." },
       ],
     },
+
+    // 4 · team
     {
       _type: "teamBlock",
       heading: "The team.",
       lead: "41 people across Helsinki, Amsterdam, and remote. These are the ones who agreed to be on the website.",
       members: [
-        { name: "Eeva Korhonen", role: "CEO, co-founder" },
-        { name: "Akseli Virtanen", role: "CTO, co-founder" },
-        { name: "Joost de Vries", role: "CPO, co-founder" },
-        { name: "Salla Niemi", role: "Markets engineering" },
-        { name: "Deniz Aydın", role: "Events & delivery" },
-        { name: "Lena Moreau", role: "Risk & compliance" },
-        { name: "Rasmus Østergaard", role: "Ledger core" },
-        { name: "Clara Weiss", role: "Design" },
-        { name: "Marko Tikkanen", role: "Rails & partners" },
-        { name: "Ana Barros", role: "Developer experience" },
-      ].map((m, i) => ({ ...m, artVariant: variants[i % variants.length] })),
-    },
-    {
-      _type: "richTextBlock",
-      width: "narrow",
-      content: [
-        { _type: "block", style: "normal", markDefs: [], children: [{ _type: "span", text: "Press, partnerships, or the security packet: press@lumina.dev", marks: [] }] },
-        { _type: "block", style: "normal", markDefs: [], children: [{ _type: "span", text: "Lumina Financial Technologies Oy · Helsinki · EMI license FIN-2026-0114", marks: [] }] },
+        { name: "Eeva Korhonen", role: "CEO, co-founder", initials: "EK" },
+        { name: "Akseli Virtanen", role: "CTO, co-founder", initials: "AV" },
+        { name: "Joost de Vries", role: "CPO, co-founder", initials: "JD" },
+        { name: "Salla Niemi", role: "Markets engineering", initials: "SN" },
+        { name: "Deniz Aydın", role: "Events & delivery", initials: "DA" },
+        { name: "Lena Moreau", role: "Risk & compliance", initials: "LM" },
+        { name: "Rasmus Østergaard", role: "Ledger core", initials: "RO" },
+        { name: "Clara Weiss", role: "Design", initials: "CW" },
+        { name: "Marko Tikkanen", role: "Rails & partners", initials: "MT" },
+        { name: "Ana Barros", role: "Developer experience", initials: "AB" },
       ],
     },
+
+    // 5 · press
+    {
+      _type: "pressBlock",
+      prefix: "Press, partnerships, or the security packet:",
+      linkLabel: "press@lumina.dev",
+      linkHref: "/contact",
+      legal: "Lumina Financial Technologies Oy · Helsinki · EMI license FIN-2026-0114",
+    },
+
+    // 6 · CTA
     {
       _type: "ctaBlock",
       heading: "Work on the boring, important thing.",

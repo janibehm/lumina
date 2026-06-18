@@ -1,10 +1,12 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { PortableTextBlock } from "@portabletext/react";
+import { ArticleBack } from "@/components/blog/article-back";
 import { cn } from "@/lib/styles";
 import { formatDate } from "@/lib/format";
 import { ProseRenderer } from "@/components/blog/prose-renderer";
 import { client } from "../../../../sanity/client";
-import { articleBySlugQuery, articleSlugsQuery } from "../../../../sanity/queries";
+import { articleBySlugQuery, articleSlugsQuery, latestArticleLinksQuery } from "../../../../sanity/queries";
 
 type Article = {
   _id: string;
@@ -37,6 +39,17 @@ async function getArticle(slug: string): Promise<Article | null> {
   }
 }
 
+type ArticleLink = { title?: string; slug?: string };
+
+async function getLatest(slug: string): Promise<ArticleLink[]> {
+  if (!envConfigured()) return [];
+  try {
+    return (await client.fetch<ArticleLink[]>(latestArticleLinksQuery, { slug })) ?? [];
+  } catch {
+    return [];
+  }
+}
+
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
   if (!envConfigured()) return [];
   try {
@@ -61,9 +74,11 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const article = await getArticle(slug);
   if (!article) notFound();
+  const latest = await getLatest(slug);
 
   return (
-    <main>
+    <>
+      <ArticleBack />
       <div className={cn("art-hero", `art-${article.artVariant || "a"}`, article.artGrid && "art-grid")} />
       <header className="art-head">
         <div className="meta">
@@ -83,7 +98,29 @@ export default async function ArticlePage({ params }: { params: Promise<{ slug: 
       <article className="art-layout">
         <ProseRenderer value={article.body} />
       </article>
+      <div className="art-more">
+        <Link href="/blog" className="link-arrow link-accent">
+          More reading
+        </Link>
+      </div>
+      {latest.length ? (
+        <nav className="art-latest" aria-label="Latest articles">
+          <div className="art-latest-head">Latest articles</div>
+          <ul>
+            {latest.map((item) => (
+              <li key={item.slug}>
+                <Link href={item.slug ? `/blog/${item.slug}` : "/blog"}>
+                  <span>{item.title}</span>
+                  <span className="art-latest-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      ) : null}
       <div className="section" />
-    </main>
+    </>
   );
 }

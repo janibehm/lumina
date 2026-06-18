@@ -1,6 +1,6 @@
 import { defineField, defineType } from "sanity";
-import { blockNameField } from "./_block-name";
-import { headingLevelField } from "./_heading-level";
+import { blockNameField } from "../_block-name";
+import { headingLevelField } from "../_heading-level";
 
 /** Dashboard preview — a stylised product UI mock (sidebar, KPI cards,
  *  bar chart, recent-activity table) inside an edge-faded frame. */

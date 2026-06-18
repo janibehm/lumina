@@ -1,0 +1,4 @@
+/* The terminal window is the global .code-win; only its width is capped. */
+.window {
+  max-width: 760px;
+}

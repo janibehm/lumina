@@ -1,0 +1,101 @@
+/* Block-private styling for the webhooks split + live event feed.
+   The feed head reuses global .code-head / .status-line / .dot. */
+.sync {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: clamp(40px, 6vw, 88px);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .sync {
+    grid-template-columns: 1fr;
+  }
+}
+
+.points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14.5px;
+  color: var(--text-2);
+}
+
+.bullet {
+  font-family: var(--mono);
+  color: var(--accent-text);
+  margin-right: 10px;
+}
+
+.feed {
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.feedBody {
+  padding: 8px 0;
+  max-height: 332px;
+  overflow: hidden;
+  position: relative;
+}
+
+.feedRow {
+  display: grid;
+  grid-template-columns: 14px 1fr auto auto;
+  gap: 14px;
+  align-items: center;
+  padding: 9px 18px;
+  font-family: var(--mono);
+  font-size: 12.5px;
+  color: var(--text-2);
+}
+
+.ind {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green);
+  justify-self: center;
+}
+
+.ind.acc {
+  background: var(--accent);
+}
+
+.ev {
+  color: var(--text);
+}
+
+.id,
+.ts {
+  color: var(--text-3);
+}
+
+.feedRow.enter {
+  animation: feedin 0.45s var(--ease);
+}
+
+@keyframes feedin {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .feedRow.enter {
+    animation: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .feedRow {
+    grid-template-columns: 14px 1fr auto;
+  }
+  .id {
+    display: none;
+  }
+}
