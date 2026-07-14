@@ -21,6 +21,43 @@ type Step = {
   uploadedVideoUrl?: string;
 };
 
+function StepMedia({ step, active }: { step: Step; active: boolean }) {
+  const imageSrc = step.uploadedImageUrl || step.imageUrl;
+  const imageAlt = step.uploadedImageAlt || step.imageAlt || step.title || "";
+  if (step.uploadedVideoUrl) {
+    return (
+      <div className="fade-frame soft sync-img">
+        <video
+          src={step.uploadedVideoUrl}
+          poster={imageSrc}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-label={imageAlt}
+        />
+      </div>
+    );
+  }
+  if (imageSrc) {
+    return (
+      <div className="fade-frame soft sync-img">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={imageSrc} alt={imageAlt} loading="lazy" />
+      </div>
+    );
+  }
+  return (
+    <TypedCode
+      filename={step.filename}
+      badge={step.badge}
+      badgeTone={step.badgeTone}
+      code={step.code}
+      active={active}
+    />
+  );
+}
+
 export type StickyStoryBlockProps = {
   eyebrow?: string;
   heading?: string;
@@ -131,45 +168,22 @@ export default function StickyStoryBlock({
                   <h3>{step.title}</h3>
                   <p>{step.body}</p>
                 </div>
+                {/* Inline media so each image sits directly under its own step
+                    text in the stacked mobile layout. Hidden on desktop, where
+                    the pinned panel cross-fades between images instead. */}
+                <div className="sync-step-media">
+                  <StepMedia step={step} active={active === i} />
+                </div>
               </div>
             ))}
           </div>
           <div className="sync-pin">
             <div className="sync-panels">
-              {steps.map((step, i) => {
-                const imageSrc = step.uploadedImageUrl || step.imageUrl;
-                const imageAlt = step.uploadedImageAlt || step.imageAlt || step.title || "";
-                return (
-                  <div key={i} className={cn("sync-panel", active === i && "active")}>
-                    {step.uploadedVideoUrl ? (
-                      <div className="fade-frame soft sync-img">
-                        <video
-                          src={step.uploadedVideoUrl}
-                          poster={imageSrc}
-                          autoPlay
-                          muted
-                          loop
-                          playsInline
-                          aria-label={imageAlt}
-                        />
-                      </div>
-                    ) : imageSrc ? (
-                      <div className="fade-frame soft sync-img">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={imageSrc} alt={imageAlt} loading="lazy" />
-                      </div>
-                    ) : (
-                      <TypedCode
-                        filename={step.filename}
-                        badge={step.badge}
-                        badgeTone={step.badgeTone}
-                        code={step.code}
-                        active={active === i}
-                      />
-                    )}
-                  </div>
-                );
-              })}
+              {steps.map((step, i) => (
+                <div key={i} className={cn("sync-panel", active === i && "active")}>
+                  <StepMedia step={step} active={active === i} />
+                </div>
+              ))}
             </div>
           </div>
         </div>

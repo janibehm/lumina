@@ -40,6 +40,20 @@
   --color-line: var(--border);
 }
 
+/* Clip horizontal overflow on BOTH html and body so full-bleed/animated
+   elements (hero canvas, tesseract cube, marquee tracks) can never produce a
+   stray horizontal scroll that shifts the centered .container off-centre.
+   Kept UNLAYERED (outside @layer base) so it reliably wins over Tailwind's
+   layers on every page — home already had an equivalent injected rule, but
+   products/developers were left with `overflow-x: visible`, so their WebGL
+   backgrounds overflowed and the page could be scrolled sideways. `clip`
+   (not `hidden`) can't be scrolled and doesn't rely on body→viewport overflow
+   propagation, which leaks on some browsers. */
+html,
+body {
+  overflow-x: clip;
+}
+
 @layer base {
   * { box-sizing: border-box; margin: 0; padding: 0; }
 
@@ -54,10 +68,6 @@
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
-    /* Clip any full-bleed/animated element (hero canvas, tesseract,
-       marquee tracks) so a stray horizontal scrollbar never appears and
-       shifts the centered .container — matches noetic. */
-    overflow-x: hidden;
   }
 
   ::selection { background: rgba(110, 124, 223, 0.35); }
@@ -224,6 +234,8 @@
   /* ---------- sticky scroll-sync ---------- */
   .sync { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: clamp(40px, 6vw, 88px); align-items: start; }
   .sync-steps { display: flex; flex-direction: column; }
+  /* Inline per-step image is a mobile-only affordance; the pinned panel handles desktop. */
+  .sync-step-media { display: none; }
   .sync-step { padding: clamp(56px, 12vh, 110px) 0; opacity: 0.4; transition: opacity 0.4s var(--ease); }
   .sync-step:first-child { padding-top: clamp(8px, 2vh, 24px); }
   /* Tail ≈ half the image height: just enough that the last step reaches
@@ -255,10 +267,10 @@
   .sync-code .sync-step:first-child { padding-top: calc(clamp(180px, 23vh, 260px) - 44px); }
   @media (max-width: 900px) {
     .sync { display: block; }
-    .sync-pin { position: static; }
-    .sync-panels { min-height: 0; }
+    /* Drop the pinned panel column; images render inline under each step instead. */
+    .sync-pin { display: none; }
     .sync-step { padding: 32px 0 16px; opacity: 1; }
-    .sync-panel { position: static; opacity: 1; transform: none; pointer-events: auto; margin: 16px 0 32px; }
+    .sync-step-media { display: block; margin: 16px 0 8px; }
   }
 
   /* ---------- marquee / ticker ---------- */
